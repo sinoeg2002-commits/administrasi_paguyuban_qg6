@@ -88,7 +88,7 @@ async function gas<T = any>(action: string, body: Record<string, unknown> = {}):
   });
   const t = await r.text();
   let j: any;
-  try { j = JSON.parse(t); } catch { throw new Error(`Google storage: unexpected response ${r.status}`); }
+  try { j = JSON.parse(t); } catch { throw new Error(`Google storage: unexpected response ${r.status} ${r.url.slice(0, 60)} ${(t.match(/<title>([^<]*)/i)?.[1] || "")} ${(t.match(/<body[^>]*>([\s\S]*)/i)?.[1] || t).replace(/<script[\s\S]*?<\/script>/gi, " ").replace(/<style[\s\S]*?<\/style>/gi, " ").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").slice(0, 200)}`); }
   if (j.error) throw new Error(`Google storage: ${j.error}`);
   return j as T;
 }
@@ -279,7 +279,8 @@ export default async (req: Request, context: Context) => {
     return err(404, "not found");
   } catch (e) {
     console.error(e);
-    return err(500, "Terjadi kesalahan di server.");
+    const m = String((e as Error)?.message || "");
+    return err(500, m.startsWith("Google storage") ? m : "Terjadi kesalahan di server.");
   }
 };
 
