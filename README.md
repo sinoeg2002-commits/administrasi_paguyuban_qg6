@@ -13,9 +13,14 @@ Aplikasi administrasi dan dashboard paguyuban QG6 dalam satu file (`index.html`)
 - **Pengurus** dan **Pengaturan**.
 
 ## Level pengguna
-- **Admin**: pemilik halaman.
-- **Pengurus**: diundang sebagai Editor.
-- **Warga**: Viewer atau lewat link (hanya melihat, tanpa data pribadi warga).
+- **Admin**: login dengan akun admin; mengelola pengaturan, pengurus, dan akun pengguna.
+- **Pengurus**: login dengan akun yang dibuat admin; mencatat data.
+- **Warga**: cukup buka link tanpa login; hanya melihat, tanpa data pribadi warga.
 
 ## Catatan teknis
-Halaman ini berjalan sebagai artifact di claude.ai dan memakai kemampuan `db`, `assets`, `user` dan `downloads` dari platform tersebut. Jika dibuka langsung dari file, data tidak akan termuat.
+- Situs: https://administrasi-paguyuban-qg6.netlify.app (Netlify).
+- `public/index.html`: aplikasi (satu file).
+- `netlify/functions/api.mts`: API (`/api/*`) untuk data, login, akun pengguna, dan foto.
+- `netlify/database/migrations/`: skema Netlify Database (Postgres).
+- Foto KK/KTP disimpan di Netlify Blobs dan hanya bisa dibuka oleh pengguna yang login.
+- Variabel lingkungan di Netlify: `SESSION_SECRET` (kunci sesi) dan `SETUP_CODE` (kode untuk membuat akun admin pertama dan impor data awal).

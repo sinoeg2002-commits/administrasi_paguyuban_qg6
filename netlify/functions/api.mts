@@ -1,0 +1,216 @@
+// API backend for Administrasi Paguyuban QG6.
+// Data: Netlify Database (Postgres) table `docs` (col, id, data).
+// Photos (foto KK/KTP): Netlify Blobs store "foto", only readable when logged in.
+// Roles: admin, pengurus (accounts in table `users`); anyone else = warga (read-only).
+import type { Config, Context } from "@netlify/functions";
+import { getDatabase } from "@netlify/database";
+import { getStore } from "@netlify/blobs";
+import { createHmac, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
+
+const db = getDatabase();
+const COOKIE = "qg6s";
+const SESSION_DAYS = 30;
+const COLS = new Set(["config", "warga", "iuran", "kas", "kegiatan", "pengurus", "ronda", "laporan", "jimpitan"]);
+const PRIVATE_COLS = new Set(["warga"]); // never sent to warga (public)
+const ADMIN_COLS = new Set(["config", "pengurus"]); // only admin may write
+const ID_RE = /^[A-Za-z0-9_.~:@+-]{1,200}$/;
+const USER_RE = /^[a-z0-9._-]{3,40}$/;
+
+const secret = () => {
+  const s = Netlify.env.get("SESSION_SECRET");
+  if (!s) throw new Error("SESSION_SECRET is not set");
+  return s;
+};
+const json = (body: unknown, status = 200, headers: Record<string, string> = {}) =>
+  new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", "cache-control": "no-store", ...headers } });
+const err = (status: number, message: string) => json({ error: message }, status);
+
+function hashPassword(pw: string) {
+  const salt = randomBytes(16);
+  const h = scryptSync(pw, salt, 32);
+  return `scrypt$${salt.toString("hex")}$${h.toString("hex")}`;
+}
+function checkPassword(pw: string, stored: string) {
+  const [, saltHex, hashHex] = stored.split("$");
+  if (!saltHex || !hashHex) return false;
+  const h = scryptSync(pw, Buffer.from(saltHex, "hex"), 32);
+  const want = Buffer.from(hashHex, "hex");
+  return want.length === h.length && timingSafeEqual(h, want);
+}
+function sign(payload: object) {
+  const body = Buffer.from(JSON.stringify(payload)).toString("base64url");
+  const mac = createHmac("sha256", secret()).update(body).digest("base64url");
+  return `${body}.${mac}`;
+}
+function verify(token: string | undefined): { u: string; exp: number } | null {
+  if (!token) return null;
+  const [body, mac] = token.split(".");
+  if (!body || !mac) return null;
+  const want = createHmac("sha256", secret()).update(body).digest("base64url");
+  if (want.length !== mac.length || !timingSafeEqual(Buffer.from(want), Buffer.from(mac))) return null;
+  try {
+    const p = JSON.parse(Buffer.from(body, "base64url").toString());
+    return p.exp > Date.now() ? p : null;
+  } catch {
+    return null;
+  }
+}
+function sessionCookie(value: string, maxAge: number) {
+  return `${COOKIE}=${value}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAge}`;
+}
+
+type User = { username: string; nama: string; role: "admin" | "pengurus" };
+async function currentUser(context: Context): Promise<User | null> {
+  const p = verify(context.cookies.get(COOKIE));
+  if (!p) return null;
+  const rows = await db.sql<User>`SELECT username, nama, role FROM users WHERE username = ${p.u}`;
+  return rows[0] ?? null;
+}
+function sameOrigin(req: Request) {
+  const origin = req.headers.get("origin");
+  if (!origin) return true; // same-origin fetches from some browsers omit it; cookie is SameSite=Lax
+  return origin === new URL(req.url).origin;
+}
+const canWrite = (u: User | null, col: string) => !!u && (ADMIN_COLS.has(col) ? u.role === "admin" : true);
+const fotoStore = () => getStore({ name: "foto", consistency: "strong" });
+
+export default async (req: Request, context: Context) => {
+  const url = new URL(req.url);
+  const parts = url.pathname.replace(/^\/api\/?/, "").split("/").filter(Boolean).map(decodeURIComponent);
+  const method = req.method;
+  if (method !== "GET" && !sameOrigin(req)) return err(403, "origin");
+
+  try {
+    const [r0, r1, r2] = parts;
+
+    // ---- session ----
+    if (r0 === "me" && method === "GET") {
+      const u = await currentUser(context);
+      const n = await db.sql<{ n: number }>`SELECT COUNT(*)::int AS n FROM users`;
+      return json({ user: u, needsSetup: n[0].n === 0 });
+    }
+    if (r0 === "login" && method === "POST") {
+      const { username, password } = await req.json();
+      const rows = await db.sql<{ username: string; pass_hash: string }>`SELECT username, pass_hash FROM users WHERE username = ${String(username || "").toLowerCase().trim()}`;
+      if (!rows[0] || !checkPassword(String(password || ""), rows[0].pass_hash)) {
+        await new Promise((r) => setTimeout(r, 800));
+        return err(401, "Nama pengguna atau kata sandi salah.");
+      }
+      const tok = sign({ u: rows[0].username, exp: Date.now() + SESSION_DAYS * 864e5 });
+      return json({ ok: true }, 200, { "set-cookie": sessionCookie(tok, SESSION_DAYS * 86400) });
+    }
+    if (r0 === "logout" && method === "POST") {
+      return json({ ok: true }, 200, { "set-cookie": sessionCookie("", 0) });
+    }
+    // First admin account, only while there are no users, with the setup code.
+    if (r0 === "setup" && method === "POST") {
+      const { code, username, nama, password } = await req.json();
+      const want = Netlify.env.get("SETUP_CODE");
+      if (!want || code !== want) return err(403, "Kode setup salah.");
+      const n = await db.sql<{ n: number }>`SELECT COUNT(*)::int AS n FROM users`;
+      if (n[0].n > 0) return err(409, "Akun admin sudah ada.");
+      const un = String(username || "").toLowerCase().trim();
+      if (!USER_RE.test(un) || String(password || "").length < 8 || !nama) return err(400, "Data tidak lengkap.");
+      await db.sql`INSERT INTO users (username, nama, role, pass_hash) VALUES (${un}, ${String(nama)}, 'admin', ${hashPassword(String(password))})`;
+      const tok = sign({ u: un, exp: Date.now() + SESSION_DAYS * 864e5 });
+      return json({ ok: true }, 200, { "set-cookie": sessionCookie(tok, SESSION_DAYS * 86400) });
+    }
+
+    const user = await currentUser(context);
+
+    // ---- data ----
+    if (r0 === "data" && method === "GET") {
+      const rows = user
+        ? await db.sql<{ col: string; id: string; data: unknown }>`SELECT col, id, data FROM docs`
+        : await db.sql<{ col: string; id: string; data: unknown }>`SELECT col, id, data FROM docs WHERE col <> 'warga'`;
+      return json({ docs: rows });
+    }
+    if (r0 === "doc" && r1 && r2) {
+      if (!COLS.has(r1) || !ID_RE.test(r2)) return err(400, "path");
+      if (!canWrite(user, r1)) return err(403, "Tidak punya akses untuk mengubah data ini.");
+      if (method === "PUT") {
+        const data = await req.json();
+        if (!data || typeof data !== "object" || Array.isArray(data)) return err(400, "body");
+        const s = JSON.stringify(data);
+        if (s.length > 256 * 1024) return err(413, "too large");
+        await db.sql`INSERT INTO docs (col, id, data, updated_at) VALUES (${r1}, ${r2}, ${s}::jsonb, NOW())
+          ON CONFLICT (col, id) DO UPDATE SET data = EXCLUDED.data, updated_at = NOW()`;
+        return json({ ok: true });
+      }
+      if (method === "DELETE") {
+        await db.sql`DELETE FROM docs WHERE col = ${r1} AND id = ${r2}`;
+        return json({ ok: true });
+      }
+    }
+
+    // ---- photos ----
+    if (r0 === "foto") {
+      if (!user) return err(401, "Masuk dulu sebagai pengurus.");
+      if (method === "POST" && !r1) {
+        const type = req.headers.get("content-type") || "";
+        if (!/^image\/(jpeg|png|webp|gif)$/.test(type)) return err(415, "Gunakan foto JPG, PNG atau WebP.");
+        const buf = await req.arrayBuffer();
+        if (buf.byteLength > 8 * 1024 * 1024) return err(413, "Foto terlalu besar (maks 8 MB).");
+        const id = randomBytes(16).toString("hex");
+        await fotoStore().set(id, buf, { metadata: { type, by: user.username } });
+        return json({ id, url: `/api/foto/${id}`, sizeBytes: buf.byteLength, contentType: type });
+      }
+      if (r1 && /^[a-f0-9]{32}$/.test(r1)) {
+        if (method === "GET") {
+          const e = await fotoStore().getWithMetadata(r1, { type: "arrayBuffer" });
+          if (!e) return err(404, "not found");
+          return new Response(e.data as ArrayBuffer, { headers: { "content-type": String(e.metadata.type || "image/jpeg"), "cache-control": "private, max-age=3600" } });
+        }
+        if (method === "DELETE") {
+          await fotoStore().delete(r1);
+          return json({ deleted: true });
+        }
+      }
+    }
+
+    // ---- accounts (admin only) ----
+    if (r0 === "users") {
+      if (!user || user.role !== "admin") return err(403, "Hanya admin.");
+      if (method === "GET") {
+        return json({ users: await db.sql`SELECT username, nama, role, created_at FROM users ORDER BY role, nama` });
+      }
+      if (method === "POST") {
+        const { username, nama, role, password } = await req.json();
+        const un = String(username || "").toLowerCase().trim();
+        if (!USER_RE.test(un)) return err(400, "Nama pengguna 3–40 huruf kecil, angka, titik, garis.");
+        if (!["admin", "pengurus"].includes(role)) return err(400, "role");
+        if (String(password || "").length < 8) return err(400, "Kata sandi minimal 8 karakter.");
+        await db.sql`INSERT INTO users (username, nama, role, pass_hash) VALUES (${un}, ${String(nama || un)}, ${role}, ${hashPassword(String(password))})
+          ON CONFLICT (username) DO UPDATE SET nama = EXCLUDED.nama, role = EXCLUDED.role, pass_hash = EXCLUDED.pass_hash`;
+        return json({ ok: true });
+      }
+      if (method === "DELETE" && r1) {
+        if (r1 === user.username) return err(400, "Tidak bisa menghapus akun sendiri.");
+        await db.sql`DELETE FROM users WHERE username = ${r1}`;
+        return json({ ok: true });
+      }
+    }
+
+    // ---- one-off import of the old data, gated by the setup code ----
+    if (r0 === "import" && method === "POST") {
+      const want = Netlify.env.get("SETUP_CODE");
+      if (!want || req.headers.get("x-setup-code") !== want) return err(403, "code");
+      const { docs } = await req.json();
+      let n = 0;
+      for (const d of docs || []) {
+        if (!COLS.has(d.col) || !ID_RE.test(d.id) || typeof d.data !== "object") continue;
+        await db.sql`INSERT INTO docs (col, id, data) VALUES (${d.col}, ${d.id}, ${JSON.stringify(d.data)}::jsonb)
+          ON CONFLICT (col, id) DO UPDATE SET data = EXCLUDED.data, updated_at = NOW()`;
+        n++;
+      }
+      return json({ imported: n });
+    }
+
+    return err(404, "not found");
+  } catch (e) {
+    console.error(e);
+    return err(500, "Terjadi kesalahan di server.");
+  }
+};
+
+export const config: Config = { path: "/api/*" };

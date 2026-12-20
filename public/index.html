@@ -20,7 +20,8 @@ h3{font-size:17px;font-weight:600}
 header{background:var(--ink);color:var(--bg)}
 .wrap{max-width:1240px;margin:0 auto;padding:0 16px}
 .top{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px;padding:16px 0 6px}
-.top b{font-size:20px;font-weight:800}.top span{font-size:14px;opacity:.75}
+.top b{font-size:20px;font-weight:800}
+.hbtn{min-height:36px;padding:4px 12px;margin-left:6px;border-color:currentColor;color:inherit;font-size:14px}.top span{font-size:14px;opacity:.75}
 nav{display:flex;gap:4px;overflow-x:auto;padding-bottom:0}
 nav a{flex:none;color:inherit;text-decoration:none;padding:12px 14px;font-weight:600;font-size:15px;border-bottom:4px solid transparent;opacity:.8}
 nav a.on{border-color:var(--claret);opacity:1}
@@ -117,7 +118,7 @@ body.ro [data-r=p],body:not(.adm) [data-r=a]{display:none!important}
 <body>
 <header>
   <div class="wrap">
-    <div class="top"><b id="pname">Paguyuban Queen Garden 6</b><span><span id="today"></span> · <span id="role">Memuat akses…</span></span></div>
+    <div class="top"><b id="pname">Paguyuban Queen Garden 6</b><span><span id="today"></span> · <span id="role">Memuat akses…</span> <button id="authBtn" class="hbtn" type="button">Masuk</button></span></div>
     <nav id="nav">
       <a href="#dashboard">Dashboard</a><a href="#warga" data-r="p">Warga</a><a href="#iuran">Iuran</a><a href="#kas">Kas</a><a href="#ronda">Ronda</a><a href="#jimpitan">Jimpitan</a><a href="#kegiatan">Kegiatan</a><a href="#pengurus">Pengurus</a><a href="#pengaturan" data-r="a">Pengaturan</a>
     </nav>
@@ -227,10 +228,22 @@ body.ro [data-r=p],body:not(.adm) [data-r=a]{display:none!important}
   <div class="card" style="margin-top:28px;max-width:720px">
     <h2>Level pengguna</h2>
     <ul class="list">
-      <li><span><b>Admin</b><br><span class="muted">Pemilik halaman. Semua menu, termasuk Pengaturan dan daftar pengurus.</span></span></li>
-      <li><span><b>Pengurus</b><br><span class="muted">Undang lewat tombol Share sebagai <b>Editor</b>. Bisa mencatat warga, iuran, kas, jimpitan, ronda dan kegiatan.</span></span></li>
-      <li><span><b>Warga</b><br><span class="muted">Undang sebagai <b>Viewer</b> atau bagikan link. Hanya melihat: saldo, arus kas, status iuran per blok, jimpitan, jadwal ronda, kegiatan dan pengurus. Data pribadi warga (HP, jiwa, catatan, foto KK dan KTP) tidak terbaca.</span></span></li>
+      <li><span><b>Admin</b><br><span class="muted">Masuk dengan akun admin. Semua menu, termasuk Pengaturan, daftar pengurus dan akun pengguna.</span></span></li>
+      <li><span><b>Pengurus</b><br><span class="muted">Masuk dengan akun yang dibuat admin di bawah. Bisa mencatat warga, iuran, kas, jimpitan, ronda dan kegiatan.</span></span></li>
+      <li><span><b>Warga</b><br><span class="muted">Cukup buka link, tanpa login. Hanya melihat: saldo, arus kas, status iuran per blok, jimpitan, jadwal ronda, kegiatan dan pengurus. Data pribadi warga (HP, jiwa, catatan, foto KK dan KTP) tidak terbaca.</span></span></li>
     </ul>
+  </div>
+  <div class="card" style="margin-top:20px;max-width:720px">
+    <h2>Akun pengguna</h2>
+    <div id="uList"><p class="muted">Memuat…</p></div>
+    <form id="uF" class="set" style="margin-top:16px">
+      <h3>Tambah akun / ganti kata sandi</h3>
+      <label>Nama<input id="uNama" required maxlength="60"></label>
+      <label>Nama pengguna (untuk login)<input id="uUser" required pattern="[a-z0-9._-]{3,40}" placeholder="huruf kecil, mis. bambang" autocapitalize="none"></label>
+      <label>Level<select id="uRole"><option value="pengurus">Pengurus</option><option value="admin">Admin</option></select></label>
+      <label>Kata sandi (min. 8 karakter)<input id="uPass" type="password" minlength="8" required autocomplete="new-password"></label>
+      <div><button class="pri" type="submit">Simpan akun</button></div>
+    </form>
   </div>
 </section>
 </main>
@@ -238,6 +251,36 @@ body.ro [data-r=p],body:not(.adm) [data-r=a]{display:none!important}
 <div id="ov"><div id="dlg"></div></div>
 <div id="toast"></div>
 
+<script>
+/* Netlify backend adapter: gives the page the same db/user/assets/downloads API it had on claude.ai */
+(()=>{
+const cache={},subs={},docSubs={};let ready=false,loading=null;
+const api=async(p,o={})=>{const hdr={...(o.body&&typeof o.body==='string'?{'content-type':'application/json'}:{}),...(o.headers||{})};
+  const r=await fetch('/api'+p,{credentials:'same-origin',...o,headers:hdr});const t=await r.text();let j=null;try{j=t?JSON.parse(t):null}catch{}
+  if(!r.ok)throw{code:r.status===401||r.status===403?'invalid_argument':r.status===413?'too_large':r.status===415?'unsupported_type':'unavailable',message:j?.error||t,status:r.status};return j};
+const meP=api('/me').catch(()=>({user:null,needsSetup:false}));
+const snapCol=c=>{const docs=[...(cache[c]||new Map)].map(([id,d])=>({id,exists:true,data:()=>d,metadata:{fromCache:false}}));return{docs,size:docs.length,empty:!docs.length,metadata:{fromCache:false,hasPendingWrites:false},docChanges:()=>[]}};
+const snapDoc=(c,id)=>{const d=cache[c]?.get(id);return{id,exists:!!d,data:()=>d,metadata:{fromCache:false}}};
+const emit=()=>{for(const c in subs)subs[c].forEach(f=>f(snapCol(c)));for(const k in docSubs){const[c,id]=k.split('/');docSubs[k].forEach(f=>f(snapDoc(c,id)))}};
+const refresh=()=>loading||(loading=api('/data').then(j=>{for(const k in cache)cache[k]=new Map;for(const d of j.docs)(cache[d.col]=cache[d.col]||new Map).set(d.id,d.data);ready=true;emit()}).catch(e=>console.error(e)).finally(()=>{loading=null}));
+const rid=()=>Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>'abcdefghijklmnopqrstuvwxyz0123456789'[b%36]).join('');
+const path=(c,id)=>`/doc/${encodeURIComponent(c)}/${encodeURIComponent(id)}`;
+const docRef=(c,id)=>({id,path:c+'/'+id,
+  async set(d){(cache[c]=cache[c]||new Map).set(id,d);emit();try{await api(path(c,id),{method:'PUT',body:JSON.stringify(d)})}catch(e){refresh();throw e}},
+  async update(d){return this.set({...(cache[c]?.get(id)||{}),...d})},
+  async delete(){cache[c]?.delete(id);emit();try{await api(path(c,id),{method:'DELETE'})}catch(e){refresh();throw e}},
+  async get(){await refresh();return snapDoc(c,id)},
+  onSnapshot(n){const k=c+'/'+id;(docSubs[k]=docSubs[k]||[]).push(n);if(ready)setTimeout(()=>n(snapDoc(c,id)));return()=>{docSubs[k]=docSubs[k].filter(f=>f!==n)}}});
+const db={collection:c=>({path:c,doc:id=>docRef(c,id||rid()),onSnapshot(n){(subs[c]=subs[c]||[]).push(n);if(ready)setTimeout(()=>n(snapCol(c)));return()=>{subs[c]=subs[c].filter(f=>f!==n)}}}),doc:p=>{const[c,id]=p.split('/');return docRef(c,id)}};
+setInterval(()=>{if(document.visibilityState==='visible')refresh()},30000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refresh()});
+const user={isOwner:async()=>(await meP).user?.role==='admin',canEdit:async()=>!!(await meP).user,can:async()=>null,id:async()=>(await meP).user?.username||null};
+const assets={upload:(b,o)=>api('/foto',{method:'POST',body:b,headers:{'content-type':o?.type||b.type||'image/jpeg'}}),delete:id=>api('/foto/'+id,{method:'DELETE'})};
+const downloads={save:async({filename,data})=>{const u=URL.createObjectURL(new Blob([data],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}};
+window.QG6={api,meP};
+window.claude={use:async n=>n==='db'?(await refresh(),db):n==='user'?user:n==='downloads'?downloads:n==='assets'?((await meP).user?assets:null):null};
+})();
+</script>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -474,7 +517,7 @@ function openForm(col,id,vals){
       const other={};if(col==='ronda')for(const i of HARI_URUT){const h=HARI[i];if(h===cur.hari)continue;for(const n of lines(data.ronda.get(h.toLowerCase())?.anggota))(other[n]=other[n]||[]).push(h)}
       const tagO=n=>other[n]?`<span class="rinfo">sudah regu ${esc(other[n].join(', '))}</span>`:'';
  return`<div class="pick" id="f_${f.k}">${head}<input type="search" class="pq" placeholder="Cari nama atau blok" aria-label="Cari warga"><div class="plist">${labs.length?labs.map(l=>`<label><input type="checkbox" value="${esc(l)}"${sel.includes(l)?' checked':''}> <span>${esc(l)}${tagO(l)}</span></label>`).join(''):'<span class="muted">Belum ada data warga.</span>'}</div><div class="facts"><input class="pother" placeholder="Nama lain yang tidak terdaftar" aria-label="Nama lain"><button type="button" class="padd">+ Tambah lainnya</button></div><div class="chips">${oth.map(chip).join('')}</div></div>`}
-    if(f.t==='foto')return`<div class="foto" id="f_${f.k}" data-v="${esc(v)}">${v?`<img src="/_blob/${esc(v)}" alt="${esc(f.l)}" data-zoom>`:'<span class="muted">Belum ada foto</span>'}<div class="facts">${assets?`<label class="fbtn">${v?'Ganti foto':'Pilih / ambil foto'}<input type="file" accept="image/jpeg,image/png,image/webp,image/*" data-foto="${f.k}"></label>${v?`<button type="button" data-fdel="${f.k}">Hapus foto</button>`:''}`:'<span class="muted">Hanya admin dan pengurus (Editor) yang bisa mengunggah.</span>'}</div></div>`;
+    if(f.t==='foto')return`<div class="foto" id="f_${f.k}" data-v="${esc(v)}">${v?`<img src="/api/foto/${esc(v)}" alt="${esc(f.l)}" data-zoom>`:'<span class="muted">Belum ada foto</span>'}<div class="facts">${assets?`<label class="fbtn">${v?'Ganti foto':'Pilih / ambil foto'}<input type="file" accept="image/jpeg,image/png,image/webp,image/*" data-foto="${f.k}"></label>${v?`<button type="button" data-fdel="${f.k}">Hapus foto</button>`:''}`:'<span class="muted">Hanya admin dan pengurus (Editor) yang bisa mengunggah.</span>'}</div></div>`;
     return`<input ${a} type="${f.t||'text'}" value="${esc(v)}"${f.t==='number'?' inputmode="numeric" min="0"':''}>`};
   $('dlg').innerHTML=`<h2>${id?'Ubah':'Tambah'} ${spec.name}</h2><form id="fF" novalidate>${spec.fields.filter(f=>!f.when||f.when(cur)).map(f=>f.t==='foto'||f.t==='pick'?`<div class="flab"><span>${esc(f.l)}</span>${fld(f)}</div>`:`<label>${esc(f.l)}${fld(f)}</label>`).join('')}<div class="acts">${id?'<button type="button" class="del" id="fDel">Hapus</button>':''}<span class="sp"></span><button type="button" id="fCancel">Batal</button><button class="pri" type="submit">Simpan</button></div></form>`;
   $('ov').classList.add('on');
@@ -649,7 +692,7 @@ const hot=window.claude?.hot;
 hot?.snapshot?.(()=>open&&open.col!=='_iur'?{f:{col:open.col,id:open.id,v:formVals()}}:{});
 function restore(d){if(d?.f&&S[d.f.col])openForm(d.f.col,d.f.id,d.f.v)}
 
-function setRole(){document.body.classList.toggle('ro',!isP());document.body.classList.toggle('adm',ROLE==='admin');$('role').textContent={admin:'Admin',pengurus:'Pengurus',warga:'Warga (lihat saja)'}[ROLE];route();renderAll()}
+function setRole(){document.body.classList.toggle('ro',!isP());document.body.classList.toggle('adm',ROLE==='admin');const lab={admin:'Admin',pengurus:'Pengurus',warga:'Warga (lihat saja)'}[ROLE];$('role').textContent=lab;window.QG6?.meP.then(m=>{if(m.user)$('role').textContent=lab+' · '+m.user.nama});route();renderAll()}
 document.body.classList.add('ro');
 route();renderAll();
 
@@ -663,7 +706,7 @@ route();renderAll();
   let user=null;try{user=await window.claude?.use?.('user')}catch{}
   const own=(await user?.isOwner())??false,ed=(await user?.canEdit())??false;
   ROLE=own?'admin':ed?'pengurus':'warga';setRole();
-  if(!db){clearTimeout(timer);note('Penyimpanan tidak tersedia di tampilan ini. Buka halaman ini di claude.ai dalam keadaan masuk (login).');$('dSaldo').textContent=rp(0);return}
+  if(!db){clearTimeout(timer);note('Data belum bisa dimuat. Periksa koneksi lalu muat ulang halaman.');$('dSaldo').textContent=rp(0);return}
   const subs=isP()?['warga','iuran','kas','kegiatan','pengurus','ronda','laporan','jimpitan']:['iuran','kas','kegiatan','pengurus','ronda','laporan','jimpitan'];
   const done=k=>{loaded.add(k);if(loaded.size>=subs.length+1){clearTimeout(timer);note('')}};
   db.doc('config/main').onSnapshot(s=>{cfg={...DEF,...(s.exists?s.data():{})};if(!s.metadata.fromCache)done('config');renderAll()},e=>{done('config')});
@@ -675,6 +718,28 @@ route();renderAll();
   }
 })();
 if(hot?.ready)hot.ready(restore);
+}
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const {api,meP}=window.QG6;
+const dlg=(h)=>{$('dlg').innerHTML=h;$('ov').classList.add('on');setTimeout(()=>$('dlg').querySelector('input')?.focus(),30)};
+const shut=()=>{$('ov').classList.remove('on');$('dlg').innerHTML=''};
+const msg=(t)=>{const m=$('aMsg');if(m)m.textContent=t};
+function loginForm(){dlg(`<h2>Masuk pengurus</h2><form id="aF"><label>Nama pengguna<input id="aU" autocomplete="username" autocapitalize="none" required></label><label>Kata sandi<input id="aP" type="password" autocomplete="current-password" required></label><p class="muted" id="aMsg" role="alert"></p><div class="acts"><span class="sp"></span><button type="button" id="aX">Batal</button><button class="pri" type="submit">Masuk</button></div></form>`);
+  $('aX').onclick=shut;$('aF').onsubmit=async e=>{e.preventDefault();msg('Memeriksa…');try{await api('/login',{method:'POST',body:JSON.stringify({username:$('aU').value,password:$('aP').value})});location.reload()}catch(x){msg(x.message||'Gagal masuk.')}}}
+function setupForm(){dlg(`<h2>Siapkan akun admin</h2><p class="muted">Sekali saja, untuk akun admin pertama. Kode setup diberikan oleh pembuat aplikasi.</p><form id="sF"><label>Kode setup<input id="sC" required autocapitalize="none"></label><label>Nama<input id="sN" required></label><label>Nama pengguna<input id="sU" required pattern="[a-z0-9._-]{3,40}" autocapitalize="none" placeholder="huruf kecil, mis. widya"></label><label>Kata sandi (min. 8 karakter)<input id="sP" type="password" minlength="8" required autocomplete="new-password"></label><p class="muted" id="aMsg" role="alert"></p><div class="acts"><span class="sp"></span><button type="button" id="aX">Batal</button><button class="pri" type="submit">Buat akun admin</button></div></form>`);
+  $('aX').onclick=shut;$('sF').onsubmit=async e=>{e.preventDefault();msg('Menyimpan…');try{await api('/setup',{method:'POST',body:JSON.stringify({code:$('sC').value.trim(),nama:$('sN').value.trim(),username:$('sU').value,password:$('sP').value})});location.reload()}catch(x){msg(x.message||'Gagal.')}}}
+async function loadUsers(){try{const j=await api('/users');$('uList').innerHTML=`<ul class="list">${j.users.map(u=>`<li><span><b>${esc(u.nama)}</b> <span class="muted">${esc(u.username)}</span><br><span class="tag${u.role==='admin'?' in':''}">${u.role==='admin'?'Admin':'Pengurus'}</span></span><button type="button" class="del" data-udel="${esc(u.username)}">Hapus</button></li>`).join('')}</ul>`}catch(x){$('uList').textContent=x.message||'Gagal memuat akun.'}}
+meP.then(m=>{const b=$('authBtn');
+  if(m.user){b.textContent='Keluar';b.title=m.user.nama;b.onclick=async()=>{await api('/logout',{method:'POST'}).catch(()=>{});location.reload()};if(m.user.role==='admin')loadUsers()}
+  else{b.textContent=m.needsSetup?'Siapkan admin':'Masuk';b.onclick=m.needsSetup?setupForm:loginForm}});
+document.addEventListener('click',async e=>{const d=e.target.closest('[data-udel]');if(!d)return;
+  if(d.dataset.sure!=='1'){d.dataset.sure='1';d.textContent='Yakin hapus?';return}
+  try{await api('/users/'+encodeURIComponent(d.dataset.udel),{method:'DELETE'});loadUsers()}catch(x){d.textContent=x.message||'Gagal'}});
+$('uF').onsubmit=async e=>{e.preventDefault();try{await api('/users',{method:'POST',body:JSON.stringify({nama:$('uNama').value.trim(),username:$('uUser').value.trim().toLowerCase(),role:$('uRole').value,password:$('uPass').value})});e.target.reset();loadUsers()}catch(x){alertBox(x.message)}};
+function alertBox(t){$('uList').insertAdjacentHTML('afterbegin',`<p class="muted" style="color:var(--claret)">${esc(t||'Gagal menyimpan akun.')}</p>`)}
 }
 </script>
 </body>
