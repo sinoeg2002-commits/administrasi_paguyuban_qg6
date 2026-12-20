@@ -76,9 +76,11 @@ const canWrite = (u: User | null, col: string) => !!u && (ADMIN_COLS.has(col) ? 
 const fotoStore = () => getStore({ name: "foto", consistency: "strong" });
 
 // ---- Google storage (Sheet + Drive via Apps Script web app) ----
-// When GAS_URL and GAS_SECRET are set, data and photos live in Google; otherwise in Netlify.
+// GAS_URL + GAS_SECRET connect the Apps Script; GAS_ACTIVE=1 makes Google the live storage.
+// Without GAS_ACTIVE, data and photos stay in Netlify (the connection can still be tested/migrated).
 const gasUrl = () => Netlify.env.get("GAS_URL");
-const useGoogle = () => !!(gasUrl() && Netlify.env.get("GAS_SECRET"));
+const gasReady = () => !!(gasUrl() && Netlify.env.get("GAS_SECRET"));
+const useGoogle = () => gasReady() && Netlify.env.get("GAS_ACTIVE") === "1";
 async function gas<T = any>(action: string, body: Record<string, unknown> = {}): Promise<T> {
   const r = await fetch(gasUrl()!, {
     method: "POST",
@@ -262,7 +264,8 @@ export default async (req: Request, context: Context) => {
     if (r0 === "migrate-google" && method === "POST") {
       const want = Netlify.env.get("SETUP_CODE");
       if (!want || req.headers.get("x-setup-code") !== want) return err(403, "code");
-      if (!useGoogle()) return err(400, "GAS_URL/GAS_SECRET belum diisi.");
+      if (!gasReady()) return err(400, "GAS_URL/GAS_SECRET belum diisi.");
+      if (url.searchParams.get("ping")) return json(await gas("ping"));
       const docs = await db.sql<Doc>`SELECT col, id, data FROM docs ORDER BY col, id`;
       await gas("bulk", { docs });
       const { blobs } = await fotoStore().list();
