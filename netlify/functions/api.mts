@@ -1,6 +1,7 @@
 // API backend for Administrasi Paguyuban QG6.
-// Data: Netlify Database (Postgres) table `docs` (col, id, data).
-// Photos (foto KK/KTP): Netlify Blobs store "foto", only readable when logged in.
+// Data: Google Sheet + photos in Google Drive (via Apps Script web app, env GAS_URL/GAS_SECRET),
+// or, when those are not set, Netlify Database table `docs` (col, id, data) + Netlify Blobs store "foto".
+// Accounts (table `users`) always stay in the Netlify Database.
 // Roles: admin, pengurus (accounts in table `users`); anyone else = warga (read-only).
 import type { Config, Context } from "@netlify/functions";
 import { getDatabase } from "@netlify/database";
@@ -74,6 +75,61 @@ function sameOrigin(req: Request) {
 const canWrite = (u: User | null, col: string) => !!u && (ADMIN_COLS.has(col) ? u.role === "admin" : true);
 const fotoStore = () => getStore({ name: "foto", consistency: "strong" });
 
+// ---- Google storage (Sheet + Drive via Apps Script web app) ----
+// When GAS_URL and GAS_SECRET are set, data and photos live in Google; otherwise in Netlify.
+const gasUrl = () => Netlify.env.get("GAS_URL");
+const useGoogle = () => !!(gasUrl() && Netlify.env.get("GAS_SECRET"));
+async function gas<T = any>(action: string, body: Record<string, unknown> = {}): Promise<T> {
+  const r = await fetch(gasUrl()!, {
+    method: "POST",
+    headers: { "content-type": "text/plain;charset=utf-8" },
+    body: JSON.stringify({ secret: Netlify.env.get("GAS_SECRET"), action, ...body }),
+    redirect: "follow",
+  });
+  const t = await r.text();
+  let j: any;
+  try { j = JSON.parse(t); } catch { throw new Error(`Google storage: unexpected response ${r.status}`); }
+  if (j.error) throw new Error(`Google storage: ${j.error}`);
+  return j as T;
+}
+type Doc = { col: string; id: string; data: unknown };
+const store = {
+  async list(includePrivate: boolean): Promise<Doc[]> {
+    if (useGoogle()) return (await gas<{ docs: Doc[] }>("list", { exclude: includePrivate ? [] : [...PRIVATE_COLS] })).docs;
+    return includePrivate
+      ? await db.sql<Doc>`SELECT col, id, data FROM docs`
+      : await db.sql<Doc>`SELECT col, id, data FROM docs WHERE col <> 'warga'`;
+  },
+  async put(col: string, id: string, data: object) {
+    if (useGoogle()) return void (await gas("put", { col, id, data }));
+    await db.sql`INSERT INTO docs (col, id, data, updated_at) VALUES (${col}, ${id}, ${JSON.stringify(data)}::jsonb, NOW())
+      ON CONFLICT (col, id) DO UPDATE SET data = EXCLUDED.data, updated_at = NOW()`;
+  },
+  async del(col: string, id: string) {
+    if (useGoogle()) return void (await gas("del", { col, id }));
+    await db.sql`DELETE FROM docs WHERE col = ${col} AND id = ${id}`;
+  },
+  async fotoPut(id: string, buf: ArrayBuffer, type: string, by: string) {
+    if (useGoogle()) return void (await gas("fotoPut", { id, type, b64: Buffer.from(buf).toString("base64") }));
+    await fotoStore().set(id, buf, { metadata: { type, by } });
+  },
+  async fotoGet(id: string): Promise<{ data: ArrayBuffer; type: string } | null> {
+    if (useGoogle()) {
+      const j = await gas<{ type?: string; b64?: string; error?: string }>("fotoGet", { id }).catch((e) => {
+        if (String(e.message).includes("not found")) return null;
+        throw e;
+      });
+      return j && j.b64 ? { data: new Uint8Array(Buffer.from(j.b64, "base64")).buffer, type: j.type || "image/jpeg" } : null;
+    }
+    const e = await fotoStore().getWithMetadata(id, { type: "arrayBuffer" });
+    return e ? { data: e.data as ArrayBuffer, type: String(e.metadata.type || "image/jpeg") } : null;
+  },
+  async fotoDel(id: string) {
+    if (useGoogle()) return void (await gas("fotoDel", { id }));
+    await fotoStore().delete(id);
+  },
+};
+
 export default async (req: Request, context: Context) => {
   const url = new URL(req.url);
   const parts = url.pathname.replace(/^\/api\/?/, "").split("/").filter(Boolean).map(decodeURIComponent);
@@ -120,10 +176,7 @@ export default async (req: Request, context: Context) => {
 
     // ---- data ----
     if (r0 === "data" && method === "GET") {
-      const rows = user
-        ? await db.sql<{ col: string; id: string; data: unknown }>`SELECT col, id, data FROM docs`
-        : await db.sql<{ col: string; id: string; data: unknown }>`SELECT col, id, data FROM docs WHERE col <> 'warga'`;
-      return json({ docs: rows });
+      return json({ docs: await store.list(!!user) });
     }
     if (r0 === "doc" && r1 && r2) {
       if (!COLS.has(r1) || !ID_RE.test(r2)) return err(400, "path");
@@ -133,12 +186,11 @@ export default async (req: Request, context: Context) => {
         if (!data || typeof data !== "object" || Array.isArray(data)) return err(400, "body");
         const s = JSON.stringify(data);
         if (s.length > 256 * 1024) return err(413, "too large");
-        await db.sql`INSERT INTO docs (col, id, data, updated_at) VALUES (${r1}, ${r2}, ${s}::jsonb, NOW())
-          ON CONFLICT (col, id) DO UPDATE SET data = EXCLUDED.data, updated_at = NOW()`;
+        await store.put(r1, r2, data);
         return json({ ok: true });
       }
       if (method === "DELETE") {
-        await db.sql`DELETE FROM docs WHERE col = ${r1} AND id = ${r2}`;
+        await store.del(r1, r2);
         return json({ ok: true });
       }
     }
@@ -152,17 +204,17 @@ export default async (req: Request, context: Context) => {
         const buf = await req.arrayBuffer();
         if (buf.byteLength > 8 * 1024 * 1024) return err(413, "Foto terlalu besar (maks 8 MB).");
         const id = randomBytes(16).toString("hex");
-        await fotoStore().set(id, buf, { metadata: { type, by: user.username } });
+        await store.fotoPut(id, buf, type, user.username);
         return json({ id, url: `/api/foto/${id}`, sizeBytes: buf.byteLength, contentType: type });
       }
       if (r1 && /^[a-f0-9]{32}$/.test(r1)) {
         if (method === "GET") {
-          const e = await fotoStore().getWithMetadata(r1, { type: "arrayBuffer" });
+          const e = await store.fotoGet(r1);
           if (!e) return err(404, "not found");
-          return new Response(e.data as ArrayBuffer, { headers: { "content-type": String(e.metadata.type || "image/jpeg"), "cache-control": "private, max-age=3600" } });
+          return new Response(e.data, { headers: { "content-type": e.type, "cache-control": "private, max-age=3600" } });
         }
         if (method === "DELETE") {
-          await fotoStore().delete(r1);
+          await store.fotoDel(r1);
           return json({ deleted: true });
         }
       }
@@ -204,6 +256,24 @@ export default async (req: Request, context: Context) => {
         n++;
       }
       return json({ imported: n });
+    }
+
+    // ---- one-off copy of Netlify data + photos to Google, gated by the setup code ----
+    if (r0 === "migrate-google" && method === "POST") {
+      const want = Netlify.env.get("SETUP_CODE");
+      if (!want || req.headers.get("x-setup-code") !== want) return err(403, "code");
+      if (!useGoogle()) return err(400, "GAS_URL/GAS_SECRET belum diisi.");
+      const docs = await db.sql<Doc>`SELECT col, id, data FROM docs ORDER BY col, id`;
+      await gas("bulk", { docs });
+      const { blobs } = await fotoStore().list();
+      let fotos = 0;
+      for (const b of blobs) {
+        const e = await fotoStore().getWithMetadata(b.key, { type: "arrayBuffer" });
+        if (!e) continue;
+        await gas("fotoPut", { id: b.key, type: String(e.metadata.type || "image/jpeg"), b64: Buffer.from(e.data as ArrayBuffer).toString("base64") });
+        fotos++;
+      }
+      return json({ docs: docs.length, fotos });
     }
 
     return err(404, "not found");
