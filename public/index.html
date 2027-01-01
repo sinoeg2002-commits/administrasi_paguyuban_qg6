@@ -219,7 +219,7 @@ table.thn{width:100%;border-collapse:collapse;table-layout:fixed;background:var(
   <div class="bar"><h2>Ronda &amp; jimpitan</h2><button id="rMasuk" type="button">Masuk petugas ronda</button><button class="pri" id="rIsi" type="button">+ Isi laporan &amp; jimpitan</button></div>
   <div class="card malam" id="rMalam"></div>
 
-  <div class="bar" style="margin-top:28px"><h3>Jadwal regu</h3><button data-add="ronda" data-r="p">+ Atur regu</button></div>
+  <div class="bar" style="margin-top:28px"><h3>Jadwal regu</h3><button data-add="ronda" data-r="p">+ Atur regu</button><button type="button" id="rAcak" data-r="p">Bagi regu acak</button></div>
   <p class="muted">Regu hari ini di atas. Tekan hari lain untuk melihat regunya.</p>
   <div id="rJadwal"></div>
 
@@ -722,6 +722,20 @@ document.addEventListener('click',e=>{if(e.target.id!=='wImpor')return;open={col
       v.diubah=ts;const ref=r.ada?db.collection('warga').doc(r.ada.id):db.collection('warga').doc();
       try{await write(ref.path,()=>ref.set(v));n++}catch{}}
     closeForm(true);toast(`${n} perubahan tersimpan.`)}});
+
+/* bagi regu ronda acak: warga bersapaan Bp. di rumah dihuni, dibagi rata ke 7 hari; ditampilkan dulu sebelum disimpan */
+let acakHasil=null;
+function acakBagi(){const W=aktif().filter(w=>(w.sapaan||'Bp.')==='Bp.'&&w.nama).map(wLab);for(let i=W.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[W[i],W[j]]=[W[j],W[i]]}
+  const H=HARI_URUT.map(i=>HARI[i]),R=Object.fromEntries(H.map(h=>[h,[]]));W.forEach((n,i)=>R[H[i%7]].push(n));return R}
+function acakRender(){$('acP').innerHTML=HARI_URUT.map(i=>HARI[i]).map(h=>`<div class="card" style="margin:6px 0;padding:10px 12px"><small style="color:var(--claret);font-weight:700">${h} · ${acakHasil[h].length} orang</small><div>${acakHasil[h].map(x=>esc(bp(x))).join(', ')||'<span class="muted">–</span>'}</div></div>`).join('')}
+document.addEventListener('click',e=>{if(e.target.id!=='rAcak')return;acakHasil=acakBagi();open={col:'_acak'};
+  const n=Object.values(acakHasil).flat().length;
+  $('dlg').innerHTML=`<h2>Bagi regu acak</h2><p class="muted">${n} warga (sapaan Bp., rumah dihuni) dibagi rata ke 7 hari. Regu yang sekarang akan diganti; jam ronda tetap. Orang pertama di tiap hari jadi koordinator.</p><div id="acP"></div><div class="acts"><button type="button" id="acU">Acak ulang</button><span class="sp"></span><button type="button" id="fCancel">Batal</button><button class="pri" type="button" id="acS">Simpan regu</button></div>`;
+  $('ov').classList.add('on');acakRender();$('acU').onclick=()=>{acakHasil=acakBagi();acakRender()};
+  $('acS').onclick=async()=>{if(!db)return;$('acS').disabled=true;const ts=new Date().toISOString();let n=0;
+    for(const[h,A]of Object.entries(acakHasil)){const id=h.toLowerCase(),old=data.ronda.get(id)||{},ref=db.collection('ronda').doc(id);
+      try{await write(ref.path,()=>ref.set({...old,hari:h,anggota:A.join('\n'),koordinator:A[0]||'',dibuat:old.dibuat||ts,diubah:ts}));n++}catch{}}
+    closeForm(true);toast(`Regu ${n} hari tersimpan.`)}});
 
 /* iuran cell dialog */
 function openIur(wid,m,K='m'){
