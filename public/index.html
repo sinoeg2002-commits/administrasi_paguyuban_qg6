@@ -69,7 +69,7 @@ ul.list li>span:first-child{flex:1 1 auto}ul.list li>b{flex:none}
 .date{flex:none;width:52px;text-align:center;background:var(--soft);border-radius:8px;padding:4px 0;line-height:1.1}
 .date b{display:block;font-size:20px}.date small{font-size:13px}
 .iur{border-collapse:separate;border-spacing:0;overflow:visible}
-.iur td:first-child,.iur th:first-child{box-shadow:2px 0 0 var(--line);width:68px;min-width:68px;max-width:68px;white-space:normal}.iur td:first-child b{display:block;font-size:16px}.iur .nm{display:block;font-size:12px;line-height:1.25;color:var(--mute);overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.iur td:first-child .tag{display:inline-block;font-size:11px;padding:1px 6px;margin-top:2px}
+.iur td:first-child,.iur th:first-child{box-shadow:2px 0 0 var(--line);width:68px;min-width:68px;max-width:68px;white-space:normal}.iur td:first-child b{display:block;font-size:16px;overflow-wrap:anywhere;line-height:1.15}.iur .nm{display:block;font-size:12px;line-height:1.25;color:var(--mute);overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.iur td:first-child .tag{display:inline-block;font-size:11px;padding:1px 6px;margin-top:2px}
 .iur td,.iur th{padding:6px;text-align:center;white-space:nowrap}
 .iur td:first-child,.iur th:first-child{text-align:left;position:sticky;left:0;background:var(--card);z-index:1}
 .iur th:first-child{background:var(--soft)}
@@ -96,13 +96,13 @@ section[data-v=dashboard] .grid2{margin-top:16px}
 .rinci>summary::-webkit-details-marker{display:none}.rinci>summary::after{content:"▾"}.rinci[open]>summary::after{content:"▴"}.rinci[open]>summary{margin-bottom:16px}
 .lunas{color:var(--teal);font-weight:700}
 /* freeze panes tabel iuran: baris bulan dan kolom rumah tetap terlihat */
-section[data-v="iuran"] .scroll{max-height:calc(100dvh - 100px);overflow:auto;overscroll-behavior:contain;border-radius:12px}
+section[data-v="iuran"] .scroll{max-height:70dvh;overflow:auto;border-radius:12px}
 .iur thead th{position:sticky;top:0;z-index:2;background:var(--soft)}
 .iur thead th:first-child{left:0;z-index:3}
 section table.thn{overflow:visible}section .thn thead th{position:sticky;top:0;z-index:2}
 .stack0 thead th{position:sticky;top:0;z-index:2}.implist{list-style:none;padding:0;margin:10px 0;max-height:40vh;overflow:auto;font-size:15px}.implist li{padding:6px 0;border-bottom:1px solid var(--line)}.implist .no{color:var(--claret)}.combo{position:relative}.combo::after{content:'▾';position:absolute;right:14px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--mute);font-size:18px}.combo input{padding-right:36px}.cbl{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:50;max-height:260px;overflow-y:auto;background:var(--card);border:2px solid var(--teal);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.18)}.cbo{padding:13px 14px;font-size:17px;border-bottom:1px solid var(--line);cursor:pointer}.cbo:last-child{border-bottom:0}.cbo:hover{background:var(--soft)}.cbn{padding:12px 14px;color:var(--mute);font-size:15px}.more{display:block;width:100%;margin:10px 0 0;padding:14px;border:2px solid var(--teal);border-radius:12px;background:var(--card);color:var(--teal);font-size:17px;font-weight:700;cursor:pointer}
 .seg{display:flex;gap:0;margin:0 0 12px;border:2px solid var(--teal);border-radius:12px;overflow:hidden}.seg button{flex:1;padding:12px;border:0;background:var(--card);color:var(--teal);font-size:17px;font-weight:700;cursor:pointer}.seg button.on{background:var(--teal);color:#fff}
-table.thn{width:100%;border-collapse:collapse;table-layout:fixed;background:var(--card);border-radius:12px;overflow:hidden}.thn th,.thn td{padding:8px 0;text-align:center;border-bottom:1px solid var(--line);font-size:12px}.thn th:first-child,.thn td:first-child{width:50px;text-align:left;padding-left:8px;font-size:14px}.thn th{background:var(--soft);color:var(--mute);font-weight:600;font-size:11px}
+table.thn{width:100%;border-collapse:collapse;table-layout:fixed;background:var(--card);border-radius:12px;overflow:hidden}.thn th,.thn td{padding:8px 0;text-align:center;border-bottom:1px solid var(--line);font-size:12px}.thn th:first-child,.thn td:first-child{width:50px;overflow-wrap:anywhere;line-height:1.15;text-align:left;padding-left:8px;font-size:14px}.thn th{background:var(--soft);color:var(--mute);font-weight:600;font-size:11px}
 .c{font-weight:800;font-size:15px;font-style:normal}.c.ok{color:var(--teal)}.c.half{color:#c07a00}.c.no{color:var(--claret)}.c.nanti{color:var(--mute)}
 .leg{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:8px;font-size:15px}.leg i{display:inline-block;width:22px;height:22px;line-height:22px;text-align:center;border:1px solid var(--line);border-radius:6px;background:var(--card);margin-right:4px}.belum{color:var(--claret);font-weight:700}
 .lapkas{margin:0 0 16px}
@@ -500,7 +500,7 @@ function renderIuranTahun(){
   const cell=(id,m)=>{const N=iurNeed(y,m),c=N.filter(k=>iurPay(id,y,m,k)).length;if(c===N.length)return'<td class="c ok">✓</td>';if(c)return'<td class="c half">½</td>';return m<=now?'<td class="c no">✗</td>':'<td class="c nanti"></td>'};
   const lun=H.filter(w=>{for(let m=1;m<=now;m++)if(!iurBoth(w.id,y,m))return false;return true}).length;
   $('iInfo').innerHTML=H.length?(now?`<b style="font-size:18px">${lun} dari ${H.length} rumah</b> sudah lunas semua sampai ${BLNF[now-1]} ${y}.`:`Tahun ${y} belum dimulai.`)+`<span class="leg"><span><i class="c ok">✓</i> Lunas</span><span><i class="c half">½</i> Baru sebagian</span><span><i class="c no">✗</i> Belum bayar</span><span><i class="c nanti"></i> Belum waktunya</span></span>`:'';
-  $('iGrid').innerHTML=H.length?`<table class="thn"><thead><tr><th>Blok</th>${BLN.map(b=>`<th>${esc(b.slice(0,3))}</th>`).join('')}</tr></thead><tbody>${H.map(w=>`<tr><td><b>${esc(w.blok)}</b></td>${[1,2,3,4,5,6,7,8,9,10,11,12].map(m=>cell(w.id,m)).join('')}</tr>`).join('')}</tbody></table><p class="muted" style="font-size:14px">½ artinya baru sebagian yang dibayar (kas, konsumsi, atau sosial). Pilih "Bulanan" untuk melihat rinciannya.</p>`:'<div class="card empty">Belum ada data rumah.</div>';
+  $('iGrid').innerHTML=H.length?`<table class="thn"><thead><tr><th>Blok</th>${BLN.map(b=>`<th>${esc(b.slice(0,3))}</th>`).join('')}</tr></thead><tbody>${H.map(w=>`<tr><td><b>${esc(w.blok).replace(/\//g,"/<wbr>")}</b></td>${[1,2,3,4,5,6,7,8,9,10,11,12].map(m=>cell(w.id,m)).join('')}</tr>`).join('')}</tbody></table><p class="muted" style="font-size:14px">½ artinya baru sebagian yang dibayar (kas, konsumsi, atau sosial). Pilih "Bulanan" untuk melihat rinciannya.</p>`:'<div class="card empty">Belum ada data rumah.</div>';
 }
 function renderIuranWarga(){
   if(iMode==='tahun')return renderIuranTahun();
@@ -508,7 +508,7 @@ function renderIuranWarga(){
   const N=iurNeed(y,m),ok=(id,k)=>!N.includes(k)?'<span class="muted">–</span>':iurPay(id,y,m,k)?'<span class="lunas">✓ Lunas</span>':'<span class="belum">Belum</span>';
   const lun=H.filter(w=>iurBoth(w.id,y,m)).length;
   $('iInfo').innerHTML=H.length?`<b style="font-size:18px">${lun} dari ${H.length} rumah</b> sudah lunas bulan ${BLNF[m-1]} ${y}.${N.includes('k')?` Iuran per bulan ${esc(rp(N.reduce((t,k)=>t+num(IJ[k].nom()),0)))}: kas ${esc(rp(IJ.m.nom()))}, konsumsi ${esc(rp(IJ.k.nom()))}, sosial ${esc(rp(IJ.s.nom()))}.`:''}`:'';
-  $('iGrid').innerHTML=H.length?`<table class="stack0 iw3"><thead><tr><th>Rumah</th><th>Kas</th><th>Konsumsi</th><th>Sosial</th></tr></thead><tbody>${H.map(w=>`<tr><td><b>${esc(w.blok)}</b></td><td>${ok(w.id,'m')}</td><td>${ok(w.id,'k')}</td><td>${ok(w.id,'s')}</td></tr>`).join('')}</tbody></table>`:'<div class="card empty">Belum ada data rumah.</div>';
+  $('iGrid').innerHTML=H.length?`<table class="stack0 iw3"><thead><tr><th>Rumah</th><th>Kas</th><th>Konsumsi</th><th>Sosial</th></tr></thead><tbody>${H.map(w=>`<tr><td><b>${esc(w.blok).replace(/\//g,"/<wbr>")}</b></td><td>${ok(w.id,'m')}</td><td>${ok(w.id,'k')}</td><td>${ok(w.id,'s')}</td></tr>`).join('')}</tbody></table>`:'<div class="card empty">Belum ada data rumah.</div>';
 }
 // Tabel iuran pengurus langsung menampilkan bulan berjalan di sebelah kolom rumah (sekali per tahun yang dibuka; tidak melompat saat kotak ditekan)
 let iFokus='';
@@ -526,7 +526,7 @@ function renderIuran(){
   const rows=W.map(w=>{const sm={m:0,k:0,s:0};const cells=BLN.map((b,i)=>`<td><div class="dual">${IK.map(k=>{if(!iurNeed(y,i+1).includes(k))return'<span class="cell cx">–</span>';const p=iurPay(w.id,y,i+1,k);if(p){tot[k][i]+=num(p.n);sm[k]+=num(p.n)}
       const late=isP()&&!p&&w.huni!=='Kosong'&&(y<CY||(y===CY&&i+1<=CM));
       return`<button class="cell c${k}${p?' ok':''}${late?' late':''}" data-iw="${esc(w.id)}" data-im="${i+1}" data-ik="${k}"${isP()?'':' disabled'} aria-label="${esc(w.blok)} ${BLNF[i]} ${IJ[k].nama} ${p?'lunas':'belum'}" title="${IJ[k].nama}">${p?'✓':IJ[k].h}</button>`}).join('')}</div></td>`).join('');
-    return`<tr><td><b>${esc(w.blok)}</b><small class="nm">${esc(bp(w.nama))}</small>${w.huni==='Kosong'?'<small class="tag">Kosong</small>':''}</td>${cells}<td class="n">K ${esc(rp(sm.m))}<br>Ko ${esc(rp(sm.k))}<br>S ${esc(rp(sm.s))}</td></tr>`}).join('');
+    return`<tr><td><b>${esc(w.blok).replace(/\//g,"/<wbr>")}</b><small class="nm">${esc(bp(w.nama))}</small>${w.huni==='Kosong'?'<small class="tag">Kosong</small>':''}</td>${cells}<td class="n">K ${esc(rp(sm.m))}<br>Ko ${esc(rp(sm.k))}<br>S ${esc(rp(sm.s))}</td></tr>`}).join('');
   const sum=a=>a.reduce((x,y)=>x+y,0);
   $('iGrid').innerHTML=`<table class="iur"><thead><tr><th>Rumah</th>${BLN.map(b=>`<th>${b}</th>`).join('')}<th class="n">Total</th></tr></thead><tbody>${rows}<tr><td><b>Total</b></td>${BLN.map((b,i)=>`<td class="muted" style="font-size:13px">${tot.m[i]||tot.k[i]||tot.s[i]?`K ${rb(tot.m[i])}<br>Ko ${rb(tot.k[i])}<br>S ${rb(tot.s[i])}`:''}</td>`).join('')}<td class="n"><b>K ${esc(rp(sum(tot.m)))}<br>Ko ${esc(rp(sum(tot.k)))}<br>S ${esc(rp(sum(tot.s)))}</b></td></tr></tbody></table>`;
   iurFokus();
