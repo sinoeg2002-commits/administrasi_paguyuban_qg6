@@ -84,6 +84,12 @@ ul.list li>span:first-child{flex:1 1 auto}ul.list li>b{flex:none}
 body.ro [data-r=p],body:not(.adm) [data-r=a]{display:none!important}
 .peng .card.now{border:3px solid var(--claret)}
 .bar h3{margin:0;flex:1 1 200px;font-size:20px}
+.rcard{display:grid;gap:4px}.rcard.now{border:3px solid var(--claret)}.rcard small{color:var(--claret);font-weight:700}.rcard b{font-size:20px}
+.hrow{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:12px 0}
+.hchip{min-height:0;padding:8px 2px 6px;border:1px solid var(--line);background:var(--card);border-radius:12px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;font-weight:600;color:var(--ink)}
+.hchip i{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:800;background:var(--teal);color:light-dark(#fff,#0f1a14)}
+.hchip.kosong i{background:transparent;color:var(--mute);border:2px dashed var(--line)}
+.hchip.on{border:2px solid var(--claret)}.hchip.on i{background:var(--claret)}
 .malam{display:grid;gap:6px;border-left:6px solid var(--teal)}.malam small{color:var(--mute)}.malam b{font-size:20px}.malam .ok{color:var(--teal);font-weight:700}.malam .no{color:var(--claret);font-weight:700}
 .jcal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.jcal div{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:4px;font-size:13px;min-height:48px}.jcal div b{display:block;color:var(--teal);font-size:13px}.jcal .x{background:transparent;border:0}
 #note{display:none;background:var(--claret);color:#fff;padding:10px 16px;font-size:15px}
@@ -190,8 +196,8 @@ body.ro [data-r=p],body:not(.adm) [data-r=a]{display:none!important}
   <div class="card malam" id="rMalam"></div>
 
   <div class="bar" style="margin-top:28px"><h3>Jadwal regu</h3><button class="dl" data-csv="ronda">Unduh CSV</button><button data-add="ronda" data-r="p">+ Atur regu</button></div>
-  <p class="muted">Satu regu per hari. Hari ini disorot.</p>
-  <div class="peng" id="rJadwal"></div>
+  <p class="muted">Regu hari ini di atas. Tekan hari lain untuk melihat regunya.</p>
+  <div id="rJadwal"></div>
 
   <div class="bar" style="margin-top:28px"><h3>Jimpitan</h3><select id="jY" aria-label="Tahun"></select><select id="jM" aria-label="Bulan"></select><button class="dl" data-csv="jimpitan">Unduh CSV</button></div>
   <div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));margin:0 0 16px">
@@ -490,14 +496,16 @@ function renderPeng(){
   $('pList').innerHTML=P.length?P.map(p=>`<div class="card"${ROLE==='admin'?` data-edit="pengurus" data-id="${esc(p.id)}" tabindex="0"`:''}><small>${esc(p.jabatan)}</small><b>${esc(p.nama)}</b><span class="muted">${esc([p.blok,p.telp,p.periode].filter(Boolean).join(' · '))}</span></div>`).join(''):'<div class="card empty">Belum ada pengurus.</div>';
 }
 const lines=t=>String(t||'').split(/\n/).map(x=>x.trim()).filter(Boolean);
+let rSel='';
 function renderRonda(){
   const td=HARI[new Date(MALAM+'T12:00').getDay()],rg=data.ronda.get(td.toLowerCase()),{lap,jim}=malamDocs(MALAM);
   $('rMasuk').style.display=ROLE==='warga'?'':'none';$('rIsi').style.display=canMalam()?'':'none';
   $('rMalam').innerHTML=`<small>Malam ini · ${esc(td)}, ${esc(fdate(MALAM))}</small><b>${rg?'Regu '+esc(td)+': '+lines(rg.anggota).map(esc).join(', '):'Regu '+esc(td)+' belum diatur'}</b>
     <span>Laporan: ${lap?`<span class="ok">sudah diisi</span>${lines(lap.hadir).length?' · '+lines(lap.hadir).length+' petugas hadir':''}`:'<span class="no">belum diisi</span>'} · Jimpitan: ${jim?`<span class="ok">${esc(rp(jim.jumlah))}</span>`:'<span class="no">belum diisi</span>'}</span>
     ${ROLE==='warga'?'<span class="muted">Petugas ronda: tekan “Masuk petugas ronda” dan masukkan kode ronda untuk mengisi.</span>':''}`;
-  $('rJadwal').innerHTML=HARI_URUT.map(i=>{const h=HARI[i],r=data.ronda.get(h.toLowerCase());
-    return`<div class="card${h===td?' now':''}"${r&&isP()?` data-edit="ronda" data-id="${h.toLowerCase()}" tabindex="0"`:''}><small>${h}${h===td?' · hari ini':''}</small>${r?`<b>${esc(r.koordinator||lines(r.anggota)[0]||'')}</b><span class="muted">${lines(r.anggota).map(esc).join(', ')}${r.jam?'<br>'+esc(r.jam):''}</span>`:'<b class="muted">Belum diatur</b>'}</div>`}).join('');
+  const ti=HARI.indexOf(td),rest=[1,2,3,4,5,6].map(k=>HARI[(ti+k)%7]);if(rSel&&!rest.includes(rSel))rSel='';
+  const rc=(h,now)=>{const r=data.ronda.get(h.toLowerCase());return`<div class="card rcard${now?' now':''}"${r&&isP()?` data-edit="ronda" data-id="${h.toLowerCase()}" tabindex="0"`:''}><small>${h}${now?' · hari ini':''}</small>${r?`<b>${esc(r.koordinator||lines(r.anggota)[0]||'')}</b><span class="muted">${lines(r.anggota).map(esc).join(', ')}${r.jam?'<br>'+esc(r.jam):''}</span>`:'<b class="muted">Belum diatur</b>'}</div>`};
+  $('rJadwal').innerHTML=rc(td,1)+`<div class="hrow">${rest.map(h=>`<button type="button" class="hchip${data.ronda.has(h.toLowerCase())?'':' kosong'}${h===rSel?' on':''}" data-hari="${h}" aria-pressed="${h===rSel}" title="Regu ${h}"><i>${h.slice(0,3)}</i>${h}</button>`).join('')}</div>`+(rSel?rc(rSel,0):'');
   const L=sorted('laporan',(a,b)=>(b.tanggal||'').localeCompare(a.tanggal||'')).slice(0,60);
   $('rLap').innerHTML=L.length?`<table class="stack"><thead><tr><th>Malam</th><th>Petugas hadir</th><th>Kejadian</th></tr></thead><tbody>${L.map(l=>`<tr${isP()?` class="click" data-edit="laporan" data-id="${esc(l.id)}" tabindex="0"`:''}><td>${esc(HARI[new Date(l.tanggal+'T12:00').getDay()]||'')}, ${esc(fdate(l.tanggal))}</td><td>${lines(l.hadir).map(esc).join(', ')}</td><td>${esc(l.kejadian)}</td></tr>`).join('')}</tbody></table>`:'<div class="card empty">Belum ada laporan ronda.</div>';
 }
@@ -662,6 +670,7 @@ $('wQ').oninput=renderWarga;$('iY').onchange=renderIuran;$('kD').onchange=render
 
 document.addEventListener('click',e=>{
   if(e.target.closest('#rIsi')){openMalam(MALAM);return}
+  const hc=e.target.closest('.hchip');if(hc){rSel=rSel===hc.dataset.hari?'':hc.dataset.hari;renderRonda();return}
   const t=e.target.closest('#rutinBtn,[data-add],[data-edit],[data-iw],#fCancel,#fDel,.dl');
   if(!t)return;
   if(t.id==='rutinBtn')openRutin();
