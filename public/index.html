@@ -455,14 +455,14 @@ function renderDash(){
   const H=rumahList(),lun=H.filter(w=>iurBoth(w.id,CY,CM)).length;
   $('dIur').innerHTML=H.length?`Iuran ${BLNF[CM-1]}: <b>${lun} dari ${H.length} rumah</b> sudah lunas. <a href="#iuran">Lihat</a>`:'';
   const rh=HARI[new Date(MALAM+'T12:00').getDay()],rt=data.ronda.get(rh.toLowerCase());
-  $('dRonda').innerHTML=rt?`<p style="margin:0 0 6px"><b>${rh}</b>${rt.jam?' · <span class="muted">'+esc(rt.jam)+'</span>':''}</p><p style="margin:0;font-size:17px">${lines(rt.anggota).map(esc).join(', ')}</p>`:'<p class="empty">Regu malam ini belum diatur.</p>';
+  $('dRonda').innerHTML=rt?`<p style="margin:0 0 6px"><b>${rh}</b>${rt.jam?' · <span class="muted">'+esc(rt.jam)+'</span>':''}</p><p style="margin:0;font-size:17px">${lines(rt.anggota).map(x=>esc(bp(x))).join(', ')}</p>`:'<p class="empty">Regu malam ini belum diatur.</p>';
   $('dChartT').textContent=`Uang masuk dan keluar tiap bulan, ${CY}`;
   const ms=BLN.map((b,i)=>{const r=L.filter(x=>(x.tanggal||'').startsWith(`${CY}-${pad(i+1)}`));return{b,i:sumL(r,'Masuk'),o:sumL(r,'Keluar')}});
   const mx=Math.max(1,...ms.flatMap(m=>[m.i,m.o]));
   $('dChart').innerHTML=ms.map((m,k)=>`<div class="mrow" title="${esc(BLNF[k])}: masuk ${esc(rp(m.i))}, keluar ${esc(rp(m.o))}"><span${k+1===CM?' style="font-weight:800"':''}>${m.b}</span><div class="mbars"><div class="i" style="width:${m.i/mx*100}%"></div><div class="o" style="width:${m.o/mx*100}%"></div></div></div>`).join('');
   const A=aktif(),un=A.filter(w=>!iurBoth(w.id,CY,CM));
   $('dTung').innerHTML=!A.length?'<p class="empty">Belum ada data warga.</p>':!un.length?'<p class="empty">Semua rumah sudah lunas bulan ini.</p>':
-    '<ul class="list">'+un.map(w=>{const miss=[!iurPay(w.id,CY,CM,'m')&&'kas',!iurPay(w.id,CY,CM,'s')&&'sosial'].filter(Boolean).join(' & ');return`<li><span><b>${esc(w.blok)}</b> · ${esc(w.nama)}</span><span class="belum">belum ${miss}</span></li>`}).join('')+'</ul>';
+    '<ul class="list">'+un.map(w=>{const miss=[!iurPay(w.id,CY,CM,'m')&&'kas',!iurPay(w.id,CY,CM,'s')&&'sosial'].filter(Boolean).join(' & ');return`<li><span><b>${esc(w.blok)}</b> · ${esc(bp(w.nama))}</span><span class="belum">belum ${miss}</span></li>`}).join('')+'</ul>';
   const up=sorted('kegiatan',(a,b)=>(a.tanggal||'').localeCompare(b.tanggal||'')).filter(k=>(k.tanggal||'')>=TODAY&&k.status!=='Batal').slice(0,3);
   $('dKeg').innerHTML=up.length?'<ul class="list">'+up.map(kegLi).join('')+'</ul>':'<p class="empty">Belum ada kegiatan terjadwal.</p>';
   const lt=L.slice(0,6);
@@ -477,7 +477,7 @@ function renderWarga(){
   const W=wargaList().filter(w=>!q||`${w.blok} ${w.nama} ${w.telp}`.toLowerCase().includes(q));
   const A=aktif();
   $('wSum').textContent=`${data.warga.size} rumah terdaftar · ${A.length} dihuni · ${A.reduce((s,w)=>s+num(w.jiwa),0)} jiwa. Klik baris untuk mengubah.`;
-  $('wList').innerHTML=W.length?`<table class="stack"><thead><tr><th>Blok</th><th>Kepala keluarga</th><th>No. HP</th><th class="n">Jiwa</th><th>Status</th><th>Dokumen</th><th>Iuran ${BLN[CM-1]}</th></tr></thead><tbody>${W.map(w=>`<tr class="click" data-edit="warga" data-id="${esc(w.id)}" tabindex="0"><td><b>${esc(w.blok)}</b></td><td>${esc(w.nama)}</td><td>${esc(w.telp)}</td><td class="n">${esc(w.jiwa||'')}</td><td>${esc(w.status||'')}${w.huni==='Kosong'?' <span class="tag">Kosong</span>':''}</td><td>${[w.fotoKK&&'KK',w.fotoKTP&&'KTP'].filter(Boolean).map(x=>`<span class="tag in">${x}</span>`).join(' ')||'<span class="muted">–</span>'}</td><td>${w.huni==='Kosong'?'':iurPay(w.id,CY,CM)?'':''}${w.huni==='Kosong'?'':['m','s'].map(k=>`<span class="tag ${iurPay(w.id,CY,CM,k)?'in':'out'}">${k==='m'?'Kas':'Sosial'}</span>`).join(' ')}</td></tr>`).join('')}</tbody></table>`:`<div class="card empty">${q?'Tidak ada yang cocok.':'Belum ada warga. Tekan “Tambah warga” untuk mulai.'}</div>`;
+  $('wList').innerHTML=W.length?`<table class="stack"><thead><tr><th>Blok</th><th>Kepala keluarga</th><th>No. HP</th><th class="n">Jiwa</th><th>Status</th><th>Dokumen</th><th>Iuran ${BLN[CM-1]}</th></tr></thead><tbody>${W.map(w=>`<tr class="click" data-edit="warga" data-id="${esc(w.id)}" tabindex="0"><td><b>${esc(w.blok)}</b></td><td>${esc(bp(w.nama))}</td><td>${esc(w.telp)}</td><td class="n">${esc(w.jiwa||'')}</td><td>${esc(w.status||'')}${w.huni==='Kosong'?' <span class="tag">Kosong</span>':''}</td><td>${[w.fotoKK&&'KK',w.fotoKTP&&'KTP'].filter(Boolean).map(x=>`<span class="tag in">${x}</span>`).join(' ')||'<span class="muted">–</span>'}</td><td>${w.huni==='Kosong'?'':iurPay(w.id,CY,CM)?'':''}${w.huni==='Kosong'?'':['m','s'].map(k=>`<span class="tag ${iurPay(w.id,CY,CM,k)?'in':'out'}">${k==='m'?'Kas':'Sosial'}</span>`).join(' ')}</td></tr>`).join('')}</tbody></table>`:`<div class="card empty">${q?'Tidak ada yang cocok.':'Belum ada warga. Tekan “Tambah warga” untuk mulai.'}</div>`;
 }
 
 let iMode='bulan';
@@ -508,7 +508,7 @@ function renderIuran(){
   const rows=W.map(w=>{const sm={m:0,s:0};const cells=BLN.map((b,i)=>`<td><div class="dual">${['m','s'].map(k=>{const p=iurPay(w.id,y,i+1,k);if(p){tot[k][i]+=num(p.n);sm[k]+=num(p.n)}
       const late=isP()&&!p&&w.huni!=='Kosong'&&(y<CY||(y===CY&&i+1<=CM));
       return`<button class="cell c${k}${p?' ok':''}${late?' late':''}" data-iw="${esc(w.id)}" data-im="${i+1}" data-ik="${k}"${isP()?'':' disabled'} aria-label="${esc(w.blok)} ${BLNF[i]} ${IJ[k].nama} ${p?'lunas':'belum'}" title="${IJ[k].nama}">${p?'✓':k==='m'?'K':'S'}</button>`}).join('')}</div></td>`).join('');
-    return`<tr><td><b>${esc(w.blok)}</b> <span class="muted">${esc(w.nama)}</span>${w.huni==='Kosong'?' <span class="tag">Kosong</span>':''}</td>${cells}<td class="n">K ${esc(rp(sm.m))}<br>S ${esc(rp(sm.s))}</td></tr>`}).join('');
+    return`<tr><td><b>${esc(w.blok)}</b> <span class="muted">${esc(bp(w.nama))}</span>${w.huni==='Kosong'?' <span class="tag">Kosong</span>':''}</td>${cells}<td class="n">K ${esc(rp(sm.m))}<br>S ${esc(rp(sm.s))}</td></tr>`}).join('');
   const sum=a=>a.reduce((x,y)=>x+y,0);
   $('iGrid').innerHTML=`<table class="iur"><thead><tr><th>Rumah</th>${BLN.map(b=>`<th>${b}</th>`).join('')}<th class="n">Total</th></tr></thead><tbody>${rows}<tr><td><b>Total</b></td>${BLN.map((b,i)=>`<td class="muted" style="font-size:13px">${tot.m[i]||tot.s[i]?`K ${rb(tot.m[i])}<br>S ${rb(tot.s[i])}`:''}</td>`).join('')}<td class="n"><b>K ${esc(rp(sum(tot.m)))}<br>S ${esc(rp(sum(tot.s)))}</b></td></tr></tbody></table>`;
 }
@@ -536,7 +536,7 @@ let gAll=false;
 document.addEventListener('click',e=>{if(e.target.id==='gAllBtn'){gAll=!gAll;renderKeg()}});
 function renderKeg(){
   const f=$('gF').value,K=sorted('kegiatan',(a,b)=>(a.tanggal||'').localeCompare(b.tanggal||'')).filter(k=>!f||k.jenis===f);
-  const tbl=(A,rev)=>A.length?`<table class="stack"><thead><tr><th>Tanggal</th><th>Kegiatan</th><th>Jenis</th><th>Lokasi</th><th>PJ</th><th class="n">Anggaran</th><th>Status</th></tr></thead><tbody>${(rev?[...A].reverse():A).map(k=>`<tr class="click" data-edit="kegiatan" data-id="${esc(k.id)}" tabindex="0"><td>${esc(fdate(k.tanggal))}${k.waktu?'<br><span class="muted">'+esc(k.waktu)+'</span>':''}</td><td><b>${esc(k.nama)}</b></td><td>${esc(k.jenis||'')}</td><td>${esc(lokText(k))}</td><td>${esc(k.pj||'')}</td><td class="n">${k.anggaran?esc(rp(k.anggaran)):''}</td><td><span class="tag${k.status==='Selesai'?' in':k.status==='Batal'?' out':''}">${esc(k.status||'Rencana')}</span></td></tr>`).join('')}</tbody></table>`:'<div class="card empty">Tidak ada.</div>';
+  const tbl=(A,rev)=>A.length?`<table class="stack"><thead><tr><th>Tanggal</th><th>Kegiatan</th><th>Jenis</th><th>Lokasi</th><th>PJ</th><th class="n">Anggaran</th><th>Status</th></tr></thead><tbody>${(rev?[...A].reverse():A).map(k=>`<tr class="click" data-edit="kegiatan" data-id="${esc(k.id)}" tabindex="0"><td>${esc(fdate(k.tanggal))}${k.waktu?'<br><span class="muted">'+esc(k.waktu)+'</span>':''}</td><td><b>${esc(k.nama)}</b></td><td>${esc(k.jenis||'')}</td><td>${esc(lokText(k))}</td><td>${esc(bp(k.pj))}</td><td class="n">${k.anggaran?esc(rp(k.anggaran)):''}</td><td><span class="tag${k.status==='Selesai'?' in':k.status==='Batal'?' out':''}">${esc(k.status||'Rencana')}</span></td></tr>`).join('')}</tbody></table>`:'<div class="card empty">Tidak ada.</div>';
   const U=K.filter(k=>(k.tanggal||'')>=TODAY),d=new Date(TODAY+'T12:00');d.setMonth(d.getMonth()+2);
   const lim=`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`,S=U.filter(k=>k.tanggal<=lim),rest=U.length-S.length;
   $('gUpH').textContent=gAll?'Akan datang (semua)':'Akan datang (2 bulan ke depan)';
@@ -547,21 +547,21 @@ function renderKeg(){
 const pengList=()=>sorted('pengurus',(a,b)=>(num(a.urut)||99)-(num(b.urut)||99)||String(a.jabatan).localeCompare(String(b.jabatan)));
 function renderPeng(){
   const P=pengList();
-  $('pList').innerHTML=P.length?P.map(p=>`<div class="card"${isP()?` data-edit="pengurus" data-id="${esc(p.id)}" tabindex="0"`:''}><small>${esc(p.jabatan)}</small><b>${esc(p.nama)}</b><span class="muted">${esc([p.blok,p.telp,p.periode].filter(Boolean).join(' · '))}</span></div>`).join(''):'<div class="card empty">Belum ada pengurus.</div>';
+  $('pList').innerHTML=P.length?P.map(p=>`<div class="card"${isP()?` data-edit="pengurus" data-id="${esc(p.id)}" tabindex="0"`:''}><small>${esc(p.jabatan)}</small><b>${esc(bp(p.nama))}</b><span class="muted">${esc([p.blok,p.telp,p.periode].filter(Boolean).join(' · '))}</span></div>`).join(''):'<div class="card empty">Belum ada pengurus.</div>';
 }
 const lines=t=>String(t||'').split(/\n/).map(x=>x.trim()).filter(Boolean);
 let rSel='';
 function renderRonda(){
   const td=HARI[new Date(MALAM+'T12:00').getDay()],rg=data.ronda.get(td.toLowerCase()),{lap,jim}=malamDocs(MALAM);
   $('rMasuk').style.display=ROLE==='warga'?'':'none';$('rIsi').style.display=canMalam()?'':'none';
-  $('rMalam').innerHTML=`<small>Malam ini · ${esc(td)}, ${esc(fdate(MALAM))}</small><b>${rg?'Regu '+esc(td)+': '+lines(rg.anggota).map(esc).join(', '):'Regu '+esc(td)+' belum diatur'}</b>
+  $('rMalam').innerHTML=`<small>Malam ini · ${esc(td)}, ${esc(fdate(MALAM))}</small><b>${rg?'Regu '+esc(td)+': '+lines(rg.anggota).map(x=>esc(bp(x))).join(', '):'Regu '+esc(td)+' belum diatur'}</b>
     <span>Laporan: ${lap?`<span class="ok">sudah diisi</span>${lines(lap.hadir).length?' · '+lines(lap.hadir).length+' petugas hadir':''}`:'<span class="no">belum diisi</span>'} · Jimpitan: ${jim?`<span class="ok">${esc(rp(jim.jumlah))}</span>`:'<span class="no">belum diisi</span>'}</span>
     ${ROLE==='warga'?'<span class="muted">Petugas ronda: tekan “Masuk petugas ronda” dan masukkan kode ronda untuk mengisi.</span>':''}`;
   const ti=HARI.indexOf(td),rest=[1,2,3,4,5,6].map(k=>HARI[(ti+k)%7]);if(rSel&&!rest.includes(rSel))rSel='';
-  const rc=(h,now)=>{const r=data.ronda.get(h.toLowerCase());return`<div class="card rcard${now?' now':''}"${r&&isP()?` data-edit="ronda" data-id="${h.toLowerCase()}" tabindex="0"`:''}>${now?'':'<button type="button" class="tutup" data-tutup="ronda" aria-label="Tutup">×</button>'}<small>${h}${now?' · hari ini':''}</small>${r?`<b>${esc(r.koordinator||lines(r.anggota)[0]||'')}</b><span class="muted">${lines(r.anggota).map(esc).join(', ')}${r.jam?'<br>'+esc(r.jam):''}</span>`:'<b class="muted">Belum diatur</b>'}</div>`};
+  const rc=(h,now)=>{const r=data.ronda.get(h.toLowerCase());return`<div class="card rcard${now?' now':''}"${r&&isP()?` data-edit="ronda" data-id="${h.toLowerCase()}" tabindex="0"`:''}>${now?'':'<button type="button" class="tutup" data-tutup="ronda" aria-label="Tutup">×</button>'}<small>${h}${now?' · hari ini':''}</small>${r?`<b>${esc(bp(r.koordinator||lines(r.anggota)[0]||''))}</b><span class="muted">${lines(r.anggota).map(x=>esc(bp(x))).join(', ')}${r.jam?'<br>'+esc(r.jam):''}</span>`:'<b class="muted">Belum diatur</b>'}</div>`};
   $('rJadwal').innerHTML=rc(td,1)+`<div class="hrow">${rest.map(h=>`<button type="button" class="hchip${data.ronda.has(h.toLowerCase())?'':' kosong'}${h===rSel?' on':''}" data-hari="${h}" aria-pressed="${h===rSel}" title="Regu ${h}"><i>${h.slice(0,3)}</i>${h}</button>`).join('')}</div>`+(rSel?rc(rSel,0):'');
   const L=sorted('laporan',(a,b)=>(b.tanggal||'').localeCompare(a.tanggal||'')).slice(0,60);
-  $('rLap').innerHTML=L.length?`<table class="stack"><thead><tr><th>Malam</th><th>Petugas hadir</th><th>Kejadian</th></tr></thead><tbody>${L.map(l=>`<tr${isP()?` class="click" data-edit="laporan" data-id="${esc(l.id)}" tabindex="0"`:''}><td>${esc(HARI[new Date(l.tanggal+'T12:00').getDay()]||'')}, ${esc(fdate(l.tanggal))}</td><td>${lines(l.hadir).map(esc).join(', ')}</td><td>${esc(l.kejadian)}</td></tr>`).join('')}</tbody></table>`:'<div class="card empty">Belum ada laporan ronda.</div>';
+  $('rLap').innerHTML=L.length?`<table class="stack"><thead><tr><th>Malam</th><th>Petugas hadir</th><th>Kejadian</th></tr></thead><tbody>${L.map(l=>`<tr${isP()?` class="click" data-edit="laporan" data-id="${esc(l.id)}" tabindex="0"`:''}><td>${esc(HARI[new Date(l.tanggal+'T12:00').getDay()]||'')}, ${esc(fdate(l.tanggal))}</td><td>${lines(l.hadir).map(x=>esc(bp(x))).join(', ')}</td><td>${esc(l.kejadian)}</td></tr>`).join('')}</tbody></table>`:'<div class="card empty">Belum ada laporan ronda.</div>';
 }
 function jimRows(){const y=$('jY').value,m=$('jM').value;return sorted('jimpitan',(a,b)=>(b.tanggal||'').localeCompare(a.tanggal||'')).filter(j=>{const t=j.tanggal||'';return(!y||t.startsWith(y))&&(!m||t.slice(5,7)===m)})}
 let jSel='';
@@ -609,7 +609,7 @@ function openForm(col,id,vals){
       const oth=sel.filter(x=>!labs.includes(x));
       const other={};if(col==='ronda')for(const i of HARI_URUT){const h=HARI[i];if(h===cur.hari)continue;for(const n of lines(data.ronda.get(h.toLowerCase())?.anggota))(other[n]=other[n]||[]).push(h)}
       const tagO=n=>other[n]?`<span class="rinfo">sudah regu ${esc(other[n].join(', '))}</span>`:'';
- return`<div class="pick" id="f_${f.k}">${head}<input type="search" class="pq" placeholder="Cari nama atau blok" aria-label="Cari warga"><div class="plist">${labs.length?labs.map(l=>`<label><input type="checkbox" value="${esc(l)}"${sel.includes(l)?' checked':''}> <span>${esc(l)}${tagO(l)}</span></label>`).join(''):'<span class="muted">Belum ada data warga.</span>'}</div><div class="facts"><input class="pother" placeholder="Nama lain yang tidak terdaftar" aria-label="Nama lain"><button type="button" class="padd">+ Tambah lainnya</button></div><div class="chips">${oth.map(chip).join('')}</div></div>`}
+ return`<div class="pick" id="f_${f.k}">${head}<input type="search" class="pq" placeholder="Cari nama atau blok" aria-label="Cari warga"><div class="plist">${labs.length?labs.map(l=>`<label><input type="checkbox" value="${esc(l)}"${sel.includes(l)?' checked':''}> <span>${esc(bp(l))}${tagO(l)}</span></label>`).join(''):'<span class="muted">Belum ada data warga.</span>'}</div><div class="facts"><input class="pother" placeholder="Nama lain yang tidak terdaftar" aria-label="Nama lain"><button type="button" class="padd">+ Tambah lainnya</button></div><div class="chips">${oth.map(chip).join('')}</div></div>`}
     if(f.t==='foto')return`<div class="foto" id="f_${f.k}" data-v="${esc(v)}">${v?`<img src="/api/foto/${esc(v)}" alt="${esc(f.l)}" data-zoom>`:'<span class="muted">Belum ada foto</span>'}<div class="facts">${assets?`<label class="fbtn">${v?'Ganti foto':'Pilih / ambil foto'}<input type="file" accept="image/jpeg,image/png,image/webp,image/*" data-foto="${f.k}"></label>${v?`<button type="button" data-fdel="${f.k}">Hapus foto</button>`:''}`:'<span class="muted">Hanya admin dan pengurus (Editor) yang bisa mengunggah.</span>'}</div></div>`;
     return`<input ${a} type="${f.t||'text'}" value="${esc(v)}"${f.t==='number'?' inputmode="numeric" min="0"':''}>`};
   $('dlg').innerHTML=`<h2>${id?'Ubah':'Tambah'} ${spec.name}</h2><form id="fF" novalidate>${spec.fields.filter(f=>!f.when||f.when(cur)).map(f=>f.t==='foto'||f.t==='pick'?`<div class="flab"><span>${esc(f.l)}</span>${fld(f)}</div>`:`<label>${esc(f.l)}${fld(f)}</label>`).join('')}<div class="acts">${id?'<button type="button" class="del" id="fDel">Hapus</button>':''}<span class="sp"></span><button type="button" id="fCancel">Batal</button><button class="pri" type="submit">Simpan</button></div></form>`;
@@ -617,7 +617,7 @@ function openForm(col,id,vals){
   setTimeout(()=>$('f_'+spec.fields[0].k)?.focus(),30);
   if(spec.lock)for(const f of spec.fields)if(S[col].idf&&(f.k==='hari'||(col==='jimpitan'&&f.k==='tanggal')))$('f_'+f.k).disabled=true;
   if(col==='jimpitan'){const show=()=>{const e=$('f_petugas'),h=e.value.replace('Regu ','').toLowerCase(),rg=data.ronda.get(h);let n=$('regInfo');if(!n){e.insertAdjacentHTML('afterend','<span class="muted" id="regInfo" style="font-weight:400"></span>');n=$('regInfo')}
-    n.textContent=e.value==='Lainnya'?'':rg?'Anggota: '+lines(rg.anggota).join(', '):'Regu ini belum diatur di tab Ronda.'};show();$('f_petugas').onchange=show}
+    n.textContent=e.value==='Lainnya'?'':rg?'Anggota: '+lines(rg.anggota).map(bp).join(', '):'Regu ini belum diatur di tab Ronda.'};show();$('f_petugas').onchange=show}
   if(col==='jimpitan'&&!spec.lock)$('f_tanggal').onchange=()=>{const v=formVals();v.petugas=reguOf(v.tanggal)||v.petugas;openForm(col,id,v)};
   if(col==='kegiatan')$('f_lokasi').onchange=()=>openForm(col,id,formVals());
   if(col==='laporan')$('f_tanggal').onchange=()=>openForm(col,id,formVals());
@@ -628,15 +628,16 @@ function openForm(col,id,vals){
 // Daftar pilihan sendiri (pengganti datalist) supaya muncul tepat di bawah kolom
 function cbShow(inp,all){const box=inp.parentNode.querySelector('.cbl'),dl=document.getElementById(inp.dataset.dl);if(!box||!dl)return;
   const q=all?'':inp.value.trim().toLowerCase(),O=[...dl.options].map(o=>o.value).filter(x=>!q||x.toLowerCase().includes(q));
-  box.innerHTML=O.length?O.map(x=>`<div class="cbo" role="option" data-v="${esc(x)}">${esc(x)}</div>`).join(''):'<div class="cbn">Tidak ada yang cocok. Nama yang diketik tetap bisa disimpan.</div>';
+  box.innerHTML=O.length?O.map(x=>`<div class="cbo" role="option" data-v="${esc(x)}">${esc(inp.dataset.dl==='wdl'?bp(x):x)}</div>`).join(''):'<div class="cbn">Tidak ada yang cocok. Nama yang diketik tetap bisa disimpan.</div>';
   box.hidden=false;inp.setAttribute('aria-expanded','true')}
 function cbHide(inp){const box=inp&&inp.parentNode.querySelector('.cbl');if(box){box.hidden=true;inp.setAttribute('aria-expanded','false')}}
 document.addEventListener('focusin',e=>{if(e.target.dataset&&e.target.dataset.dl)cbShow(e.target,true)});
 document.addEventListener('input',e=>{if(e.target.dataset&&e.target.dataset.dl)cbShow(e.target,false)});
 document.addEventListener('focusout',e=>{if(e.target.dataset&&e.target.dataset.dl){const t=e.target;setTimeout(()=>cbHide(t),150)}});
 document.addEventListener('pointerdown',e=>{const o=e.target.closest('.cbo');if(!o)return;e.preventDefault();const inp=o.closest('.combo').querySelector('input');inp.value=o.dataset.v;inp.dispatchEvent(new Event('change',{bubbles:true}));cbHide(inp);inp.blur()});
-const lokText=k=>k.lokasi==='Tuan rumah'?(k.tuanRumah?'Rumah '+k.tuanRumah:'Rumah tuan rumah'):k.lokasi==='Lainnya'?(k.lokasiLain||'Lainnya'):(k.lokasi||'');
-const lokDL=()=>`<datalist id="lokdl">${['Fasum','Pos ronda',...wargaList().map(w=>`Rumah ${w.nama} (${w.blok})`)].map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`;
+const lokText=k=>k.lokasi==='Tuan rumah'?(k.tuanRumah?'Rumah '+bp(k.tuanRumah):'Rumah tuan rumah'):k.lokasi==='Lainnya'?(k.lokasiLain||'Lainnya'):(k.lokasi||'');
+const lokDL=()=>`<datalist id="lokdl">${['Fasum','Pos ronda',...wargaList().map(w=>`Rumah ${bp(w.nama)} (${w.blok})`)].map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`;
+const bp=x=>{x=String(x??'').trim();return!x||/^(bp|bpk|bapak|pak|ibu|bu|sdr|sdri|regu|rumah)\b/i.test(x)?x:'Bp. '+x};
 const wLab=w=>`${w.nama} (${w.blok})`;
 const chip=n=>`<span class="chip" data-n="${esc(n)}">${esc(n)}<button type="button" class="cx" aria-label="Hapus ${esc(n)}">×</button></span>`;
 const pickVal=e=>[...e.querySelectorAll('.plist input:checked')].map(i=>i.value).concat([...e.querySelectorAll('.chip')].map(c=>c.dataset.n)).join('\n');
