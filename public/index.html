@@ -362,12 +362,12 @@ const katOut=()=>cfg.katOut.split(',').map(s=>s.trim()).filter(Boolean);
 const S={
   warga:{name:'warga',fields:[
     {k:'blok',l:'Blok / no. rumah',req:1,ph:'mis. A-12'},
-    {k:'nama',l:'Nama kepala keluarga (kosongkan kalau rumah kosong)',req:v=>v.huni!=='Kosong'},
+    {k:'huni',l:'Hunian',t:'select',o:()=>['Dihuni','Kosong']},
+    {k:'nama',l:'Nama kepala keluarga (boleh kosong kalau rumah kosong)',req:v=>v.huni!=='Kosong'},
     {k:'sapaan',l:'Sapaan',t:'select',o:()=>['Bp.','Ibu','Tanpa sapaan']},
     {k:'telp',l:'No. HP / WA',t:'tel'},
     {k:'jiwa',l:'Jumlah anggota keluarga',t:'number'},
     {k:'status',l:'Status rumah',t:'select',o:()=>['Pemilik','Kontrak / sewa']},
-    {k:'huni',l:'Hunian',t:'select',o:()=>['Dihuni','Kosong']},
     {k:'mulai',l:'Mulai tinggal',t:'date'},
     {k:'catatan',l:'Catatan',t:'textarea'},
     {k:'fotoKK',l:'Foto Kartu Keluarga (KK)',t:'foto'},
@@ -689,7 +689,8 @@ async function saveForm(){
   if(open.col==='malam')return saveMalam(formVals());
   const {col,id}=open,v=formVals();
   const miss=S[col].fields.find(f=>f.req&&(typeof f.req!=='function'||f.req(v))&&(v[f.k]===''||v[f.k]==null));
-  if(miss){toast(`${miss.l} wajib diisi.`);$('f_'+miss.k).focus();return}
+  if(col==='warga'&&!id){const dup=wargaList().find(w=>String(w.blok).trim().toUpperCase()===String(v.blok).trim().toUpperCase());if(dup){toast(`Blok ${dup.blok} sudah ada. Tutup formulir ini, lalu tekan baris ${dup.blok} untuk mengubahnya.`);return}}
+  if(miss){toast(col==='warga'&&miss.k==='nama'?'Isi nama kepala keluarga, atau pilih Hunian "Kosong" kalau rumahnya kosong.':`${miss.l} wajib diisi.`);$('f_'+miss.k).focus();return}
   if(!db){toast('Penyimpanan belum tersambung.');return}
   const nid=id||(S[col].idf?S[col].idf(v):undefined);
   if(!id&&nid&&data[col].has(nid)){toast(col==='ronda'?`Regu ${v.hari} sudah ada, klik kartunya untuk mengubah.`:'Tanggal ini sudah dicatat, klik barisnya untuk mengubah.');return}
