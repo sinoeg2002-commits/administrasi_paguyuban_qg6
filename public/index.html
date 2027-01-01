@@ -178,19 +178,19 @@ body.ro [data-r=p],body:not(.adm) [data-r=a]{display:none!important}
 </section>
 
 <section data-v="warga">
-  <div class="bar"><h2>Database warga</h2><input id="wQ" type="search" placeholder="Cari nama atau blok"><button class="dl">Unduh CSV</button><button class="pri" data-add="warga" data-r="p">+ Tambah warga</button></div>
+  <div class="bar"><h2>Database warga</h2><input id="wQ" type="search" placeholder="Cari nama atau blok"><button class="pri" data-add="warga" data-r="p">+ Tambah warga</button></div>
   <p class="muted" id="wSum"></p>
   <div id="wList"></div>
 </section>
 
 <section data-v="iuran">
-  <div class="bar"><h2>Iuran bulanan</h2><select id="iY"></select><button class="dl">Unduh CSV</button></div>
+  <div class="bar"><h2>Iuran bulanan</h2><select id="iY"></select></div>
   <p class="muted" id="iInfo"></p>
   <div class="scroll"><div id="iGrid"></div></div>
 </section>
 
 <section data-v="kas">
-  <div class="bar"><h2>Arus kas</h2><select id="kD" aria-label="Dana"><option value="">Semua dana</option><option>Kas umum</option><option>Dana sosial</option></select><select id="kY"></select><select id="kM"></select><button class="dl">Unduh CSV</button><button class="pri" data-add="kas" data-r="p">+ Catat transaksi</button></div>
+  <div class="bar"><h2>Arus kas</h2><select id="kD" aria-label="Dana"><option value="">Semua dana</option><option>Kas umum</option><option>Dana sosial</option></select><select id="kY"></select><select id="kM"></select><button class="pri" data-add="kas" data-r="p">+ Catat transaksi</button></div>
   <div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));margin:0 0 16px">
     <div class="card kpi in"><small>Masuk</small><b id="kIn">–</b></div>
     <div class="card kpi out"><small>Keluar</small><b id="kOut">–</b></div>
@@ -205,11 +205,11 @@ body.ro [data-r=p],body:not(.adm) [data-r=a]{display:none!important}
   <div class="bar"><h2>Ronda &amp; jimpitan</h2><button id="rMasuk" type="button">Masuk petugas ronda</button><button class="pri" id="rIsi" type="button">+ Isi laporan &amp; jimpitan</button></div>
   <div class="card malam" id="rMalam"></div>
 
-  <div class="bar" style="margin-top:28px"><h3>Jadwal regu</h3><button class="dl" data-csv="ronda">Unduh CSV</button><button data-add="ronda" data-r="p">+ Atur regu</button></div>
+  <div class="bar" style="margin-top:28px"><h3>Jadwal regu</h3><button data-add="ronda" data-r="p">+ Atur regu</button></div>
   <p class="muted">Regu hari ini di atas. Tekan hari lain untuk melihat regunya.</p>
   <div id="rJadwal"></div>
 
-  <div class="bar" style="margin-top:28px"><h3>Jimpitan</h3><select id="jY" aria-label="Tahun"></select><select id="jM" aria-label="Bulan"></select><button class="dl" data-csv="jimpitan">Unduh CSV</button></div>
+  <div class="bar" style="margin-top:28px"><h3>Jimpitan</h3><select id="jY" aria-label="Tahun"></select><select id="jM" aria-label="Bulan"></select></div>
   <div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));margin:0 0 16px">
     <div class="card kpi in"><small>Terkumpul periode ini</small><b id="jTot">–</b></div>
     <div class="card kpi"><small>Malam tercatat</small><b id="jN">–</b></div>
@@ -224,13 +224,13 @@ body.ro [data-r=p],body:not(.adm) [data-r=a]{display:none!important}
 </section>
 
 <section data-v="kegiatan">
-  <div class="bar"><h2>Kegiatan</h2><select id="gF"><option value="">Semua jenis</option><option>Bulanan</option><option>Tahunan</option><option>Insidental</option></select><button class="dl">Unduh CSV</button><button data-r="p" id="rutinBtn">+ Jadwal rutin</button><button class="pri" data-add="kegiatan" data-r="p">+ Tambah kegiatan</button></div>
+  <div class="bar"><h2>Kegiatan</h2><select id="gF"><option value="">Semua jenis</option><option>Bulanan</option><option>Tahunan</option><option>Insidental</option></select><button data-r="p" id="rutinBtn">+ Jadwal rutin</button><button class="pri" data-add="kegiatan" data-r="p">+ Tambah kegiatan</button></div>
   <h3 style="margin:8px 0">Akan datang</h3><div id="gUp"></div>
   <h3 style="margin:24px 0 8px">Sudah lewat</h3><div id="gPast"></div>
 </section>
 
 <section data-v="pengurus">
-  <div class="bar"><h2>Daftar pengurus</h2><button class="dl">Unduh CSV</button><button class="pri" data-add="pengurus" data-r="p">+ Tambah pengurus</button></div>
+  <div class="bar"><h2>Daftar pengurus</h2><button class="pri" data-add="pengurus" data-r="p">+ Tambah pengurus</button></div>
   <div class="peng" id="pList"></div>
 </section>
 
