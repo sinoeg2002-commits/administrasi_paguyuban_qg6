@@ -700,19 +700,28 @@ async function delForm(btn){
   try{await write(ref.path,()=>ref.delete());fotos.forEach(dropAsset);toast('Dihapus.')}catch{}
 }
 
-/* impor daftar warga: tempel baris "K1 Bp. Nama"; hanya blok yang belum ada yang ditambahkan */
+/* impor daftar warga: tempel baris "A1 Bp. Nama" atau "A2 kosong". Blok baru ditambah, nama yang berbeda diganti, foto dan data lain tetap */
 function imporParse(t){return t.split(/\n/).map(l=>l.trim()).filter(Boolean).map(l=>{const m=l.match(/^([A-Za-z]{1,3}\s?\d+[A-Za-z]?)\s*[-:.]?\s+(.+)$/);if(!m)return{raw:l,bad:1};
-  let blok=m[1].replace(/\s/g,'').toUpperCase(),nama=m[2].trim(),sapaan='Tanpa sapaan';const b=nama.match(/^(bp|bpk|bapak|pak)\.?\s+/i);if(b){nama=nama.slice(b[0].length).trim();sapaan='Bp.'}else{const i=nama.match(/^(ibu|bu)\.?\s+/i);if(i){nama=nama.slice(i[0].length).trim();sapaan='Ibu'}}
-  const ada=wargaList().find(w=>String(w.blok).toUpperCase()===blok);return{blok,nama,sapaan,ada}})}
-function imporRender(){const R=imporParse($('impT').value),baru=R.filter(r=>!r.bad&&!r.ada);
-  $('impP').innerHTML=R.length?`<ul class="implist">${R.map(r=>r.bad?`<li class="no">Tidak terbaca: ${esc(r.raw)}</li>`:r.ada?`<li class="muted">${esc(r.blok)} sudah ada (${esc(r.ada.nama)}), tidak diubah</li>`:`<li><b>${esc(r.blok)}</b> ${esc(r.sapaan==='Tanpa sapaan'?r.nama:r.sapaan+' '+r.nama)} <span class="tag in">baru</span></li>`).join('')}</ul>`:'';
-  $('impS').disabled=!baru.length;$('impS').textContent=baru.length?`Simpan ${baru.length} warga baru`:'Tidak ada warga baru';return baru}
+  let blok=m[1].replace(/\s/g,'').toUpperCase(),nama=m[2].trim(),sapaan='Tanpa sapaan',kosong=/^kosong$/i.test(nama);const b=nama.match(/^(bp|bpk|bapak|pak)\.?\s+/i);if(b){nama=nama.slice(b[0].length).trim();sapaan='Bp.'}else{const i=nama.match(/^(ibu|bu)\.?\s+/i);if(i){nama=nama.slice(i[0].length).trim();sapaan='Ibu'}}
+  const ada=wargaList().find(w=>String(w.blok).toUpperCase()===blok);
+  const aksi=kosong?(ada?(ada.huni==='Kosong'?'':'kosong'):'baruKosong'):!ada?'baru':ada.nama.trim().toLowerCase()!==nama.toLowerCase()||ada.huni==='Kosong'?'ganti':(ada.sapaan||'Bp.')!==sapaan?'sapaan':'';
+  return{blok,nama,sapaan,kosong,ada,aksi}})}
+function imporRender(){const R=imporParse($('impT').value),A=R.filter(r=>!r.bad&&r.aksi),sp=r=>esc(r.sapaan==='Tanpa sapaan'?r.nama:r.sapaan+' '+r.nama);
+  const lab={baru:r=>`<b>${esc(r.blok)}</b> ${sp(r)} <span class="tag in">baru</span>`,baruKosong:r=>`<b>${esc(r.blok)}</b> <span class="tag">kosong</span> baru`,
+    ganti:r=>`<b>${esc(r.blok)}</b> ${esc(r.ada.nama||'(kosong)')} → ${sp(r)} <span class="tag out">ganti</span>`,kosong:r=>`<b>${esc(r.blok)}</b> ${esc(r.ada.nama)} → <span class="tag">kosong</span>`,
+    sapaan:r=>`<b>${esc(r.blok)}</b> ${sp(r)} <span class="tag">sapaan</span>`,'':r=>`<span class="muted">${esc(r.blok)} sudah sama</span>`};
+  $('impP').innerHTML=R.length?`<ul class="implist">${R.map(r=>`<li${r.bad?' class="no"':''}>${r.bad?'Tidak terbaca: '+esc(r.raw):lab[r.aksi](r)}</li>`).join('')}</ul>`:'';
+  $('impS').disabled=!A.length;$('impS').textContent=A.length?`Simpan ${A.length} perubahan`:'Tidak ada perubahan';return A}
 document.addEventListener('click',e=>{if(e.target.id!=='wImpor')return;open={col:'_impor'};
-  $('dlg').innerHTML=`<h2>Impor daftar warga</h2><p class="muted">Tempel daftar, satu rumah per baris, contoh: <b>A1 Bp. Budi</b>. Tulis "Bp." kalau ingin disapa Bapak. Blok yang sudah ada tidak diubah.</p><textarea id="impT" rows="8" placeholder="A1 Bp. Budi&#10;A2 Ani"></textarea><div id="impP"></div><div class="acts"><span class="sp"></span><button type="button" id="fCancel">Batal</button><button class="pri" type="button" id="impS" disabled>Simpan</button></div>`;
+  $('dlg').innerHTML=`<h2>Impor daftar warga</h2><p class="muted">Tempel daftar, satu rumah per baris, contoh: <b>A1 Bp. Budi</b> atau <b>A2 kosong</b>. Nama yang berbeda akan diganti; foto KK/KTP dan data lain tetap.</p><textarea id="impT" rows="8" placeholder="A1 Bp. Budi&#10;A2 kosong"></textarea><div id="impP"></div><div class="acts"><span class="sp"></span><button type="button" id="fCancel">Batal</button><button class="pri" type="button" id="impS" disabled>Simpan</button></div>`;
   $('ov').classList.add('on');$('impT').oninput=imporRender;$('impT').focus();
-  $('impS').onclick=async()=>{const baru=imporRender();if(!baru.length||!db)return;$('impS').disabled=true;const ts=new Date().toISOString();let n=0;
-    for(const r of baru){const ref=db.collection('warga').doc();try{await write(ref.path,()=>ref.set({blok:r.blok,nama:r.nama,sapaan:r.sapaan,huni:'Dihuni',dibuat:ts,diubah:ts}));n++}catch{}}
-    closeForm(true);toast(`${n} warga baru tersimpan.`)}});
+  $('impS').onclick=async()=>{const A=imporRender();if(!A.length||!db)return;$('impS').disabled=true;const ts=new Date().toISOString();let n=0;
+    for(const r of A){const old=r.ada?{...(data.warga.get(r.ada.id)||{})}:{};
+      const v=r.aksi==='baru'?{blok:r.blok,nama:r.nama,sapaan:r.sapaan,huni:'Dihuni',dibuat:ts}:r.aksi==='baruKosong'?{blok:r.blok,nama:'',huni:'Kosong',dibuat:ts}
+        :r.aksi==='kosong'?{...old,huni:'Kosong'}:{...old,nama:r.nama,sapaan:r.sapaan,huni:'Dihuni'};
+      v.diubah=ts;const ref=r.ada?db.collection('warga').doc(r.ada.id):db.collection('warga').doc();
+      try{await write(ref.path,()=>ref.set(v));n++}catch{}}
+    closeForm(true);toast(`${n} perubahan tersimpan.`)}});
 
 /* iuran cell dialog */
 function openIur(wid,m,K='m'){
