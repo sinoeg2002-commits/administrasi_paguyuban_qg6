@@ -86,6 +86,9 @@ const canWrite = (u: User | null, col: string) =>
   !!u && (u.role === "ronda" ? RONDA_COLS.has(col) : ADMIN_COLS.has(col) ? u.role === "admin" : true);
 const isStaff = (u: User | null) => !!u && (u.role === "admin" || u.role === "pengurus");
 const fotoStore = () => getStore({ name: "foto", consistency: "strong" });
+const adartStore = () => getStore({ name: "adart", consistency: "strong" });
+const usulanStore = () => getStore({ name: "usulan", consistency: "strong" });
+const USUL_STATUS = ["baru", "dibahas", "diterima", "ditolak"];
 
 // ---- Google storage (Sheet + Drive via Apps Script web app) ----
 // GAS_URL + GAS_SECRET connect the Apps Script; GAS_ACTIVE=1 makes Google the live storage.
@@ -255,6 +258,78 @@ export default async (req: Request, context: Context) => {
       doc[K] = mm;
       await store.put("iuran", r1, doc);
       return json({ doc });
+    }
+
+    // ---- AD ART: text + PDF are kept in Blobs (never in the public repo); anyone may read, only admin may replace ----
+    if (r0 === "adart") {
+      if (!r1 && method === "GET") {
+        const t = await adartStore().get("teks", { type: "json" });
+        return json(t || { kosong: true });
+      }
+      if (r1 === "pdf" && method === "GET") {
+        const e = await adartStore().getWithMetadata("pdf", { type: "arrayBuffer" });
+        if (!e) return err(404, "Belum ada dokumen.");
+        return new Response(e.data, { headers: { "content-type": "application/pdf", "content-disposition": 'inline; filename="AD-ART-Paguyuban-QG6.pdf"', "cache-control": "no-cache" } });
+      }
+      if (method === "PUT" && (r1 === "pdf" || r1 === "teks")) {
+        if (!user || user.role !== "admin") return err(403, "Hanya admin yang bisa mengganti dokumen AD ART.");
+        if (r1 === "pdf") {
+          if ((req.headers.get("content-type") || "") !== "application/pdf") return err(415, "Gunakan file PDF.");
+          const buf = await req.arrayBuffer();
+          if (buf.byteLength > 8 * 1024 * 1024) return err(413, "File PDF terlalu besar (maks 8 MB).");
+          if (new TextDecoder().decode(buf.slice(0, 5)) !== "%PDF-") return err(415, "File ini bukan PDF.");
+          await adartStore().set("pdf", buf, { metadata: { by: user.username, at: new Date().toISOString() } });
+          return json({ ok: true });
+        }
+        const t = await req.json().catch(() => null);
+        if (!t || !Array.isArray(t.pasal) || !t.pasal.length || JSON.stringify(t).length > 512 * 1024) return err(400, "Isi AD ART tidak dikenali.");
+        await adartStore().setJSON("teks", { ...t, diunggah: new Date().toISOString(), oleh: user.nama || user.username });
+        return json({ ok: true });
+      }
+    }
+
+    // ---- usulan perbaikan AD ART: anyone may send (with spam limits), only pengurus/admin may read ----
+    if (r0 === "usulan") {
+      if (!r1 && method === "POST") {
+        const b = (await req.json().catch(() => null)) as any;
+        if (!b || typeof b !== "object") return err(400, "body");
+        if (b.web) return json({ ok: true }); // honeypot: bots fill the hidden field
+        if (!(Number(b.t) >= 3000)) return err(400, "Tunggu sebentar sebelum mengirim.");
+        const isi = String(b.isi ?? "").trim(), pasal = String(b.pasal ?? "").trim().slice(0, 60), nama = String(b.nama ?? "").trim().slice(0, 60);
+        if (isi.length < 10) return err(400, "Tulis usulan paling sedikit 10 huruf.");
+        if (isi.length > 1000) return err(400, "Usulan terlalu panjang (maks 1.000 huruf).");
+        if ((isi.match(/https?:\/\//g) || []).length > 1) return err(400, "Usulan tidak boleh berisi banyak tautan.");
+        const day = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
+        const who = createHmac("sha256", Netlify.env.get("SESSION_SECRET") || "x").update(String(context.ip || "?")).digest("hex").slice(0, 16);
+        const st = usulanStore();
+        const nIp = Number((await st.get(`rl/${day}/${who}`)) || 0), nAll = Number((await st.get(`rl/${day}/semua`)) || 0);
+        if (nIp >= 5) return err(429, "Batas 5 usulan per hari dari perangkat ini sudah tercapai. Coba lagi besok.");
+        if (nAll >= 100) return err(429, "Usulan hari ini sudah banyak. Coba lagi besok.");
+        await st.set(`rl/${day}/${who}`, String(nIp + 1));
+        await st.set(`rl/${day}/semua`, String(nAll + 1));
+        const id = `${Date.now()}-${randomBytes(4).toString("hex")}`;
+        await st.setJSON(`u/${id}`, { pasal, isi, nama, waktu: new Date().toISOString(), status: "baru" });
+        return json({ ok: true });
+      }
+      if (!user || !isStaff(user)) return err(401, "Masuk dulu sebagai pengurus.");
+      if (!r1 && method === "GET") {
+        const st = usulanStore();
+        const { blobs } = await st.list({ prefix: "u/" });
+        const list = (await Promise.all(blobs.map(async (b) => ({ id: b.key.slice(2), ...((await st.get(b.key, { type: "json" })) as object) })))).sort((a: any, b: any) => String(b.waktu).localeCompare(String(a.waktu)));
+        return json({ usulan: list });
+      }
+      if (r1 && /^[0-9]+-[a-f0-9]{8}$/.test(r1)) {
+        const st = usulanStore(), key = `u/${r1}`;
+        if (method === "DELETE") { await st.delete(key); return json({ ok: true }); }
+        if (method === "PUT") {
+          const cur = (await st.get(key, { type: "json" })) as any;
+          if (!cur) return err(404, "Usulan tidak ditemukan.");
+          const b = (await req.json().catch(() => null)) as any;
+          if (!USUL_STATUS.includes(b?.status)) return err(400, "status");
+          await st.setJSON(key, { ...cur, status: b.status, diubah: new Date().toISOString(), oleh: user.nama || user.username });
+          return json({ ok: true });
+        }
+      }
     }
 
     // ---- photos ----

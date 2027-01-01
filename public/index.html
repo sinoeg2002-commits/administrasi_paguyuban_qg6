@@ -147,6 +147,16 @@ table.thn{width:100%;border-collapse:collapse;table-layout:fixed;background:var(
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-7.8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.stack tr{border-bottom:1px solid var(--line)}}
 @media(prefers-reduced-motion:no-preference){button{transition:background .15s}}
 @media(max-width:640px){section .bar h2,section .bar h3{flex:1 1 100%}section .bar select{flex:1 1 110px;max-width:none}section .bar input{flex:1 1 100%}section .bar button{flex:1 1 auto}section .bar #kD{flex:1 1 100%}}
+section[data-v="adart"] .btn{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:8px;background:var(--card);font-weight:700;cursor:pointer;text-decoration:none;color:inherit}
+.bab{background:var(--card);border:1px solid var(--line);border-radius:12px;margin:0 0 10px}.bab>summary{padding:14px 16px;cursor:pointer;font-size:17px;list-style:none;display:flex;flex-wrap:wrap;gap:6px;align-items:baseline}.bab>summary::-webkit-details-marker{display:none}.bab>summary::before{content:'▸';margin-right:4px}.bab[open]>summary::before{content:'▾'}.bab>summary .muted{margin-left:auto;font-size:13px}
+.psl{padding:12px 16px;border-top:1px solid var(--line);transition:background .6s}.psl.hl{background:#fff3c4}.psl h4{margin:0 0 8px;font-size:17px}.psl h5{margin:10px 0 4px;font-size:15px}
+.ay{margin:0 0 8px;line-height:1.5;font-size:16px}.ay.sub{padding-left:20px}.usl{display:inline-block;font-size:14px;color:var(--teal);margin-top:4px}
+.qrow{display:flex;gap:8px;margin-bottom:10px}.qrow input{flex:1;font-size:17px}.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 12px;font-size:14px;cursor:pointer;min-height:40px}
+.jw{border-left:5px solid var(--teal)}.jw .ay{font-size:17px}.jw button{margin-top:6px}.jl{display:block;margin-bottom:8px;text-decoration:none;color:inherit}.jl span{display:block;margin-top:4px}.kecil{font-size:13px;margin-top:14px}
+#usF label{display:block;margin-bottom:12px;font-weight:600}#usF label>*{margin-top:4px;font-weight:400}#usF textarea{font-size:16px}.hp{position:absolute!important;left:-9999px;width:1px;height:1px;overflow:hidden}
+#usMsg.ok{color:var(--teal);font-weight:700}#usMsg.err{color:var(--claret);font-weight:700}.nbad:not(:empty){background:var(--claret);color:#fff;border-radius:999px;padding:0 7px;font-size:13px;margin-left:4px}
+.usul{margin-bottom:10px}.usul .uh{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.usul p{margin:8px 0;white-space:pre-wrap}.usul .bar{margin:0}.usul select{flex:1}
+.adcard .adbtn{display:flex;gap:8px}.adcard .adbtn a{flex:1;text-align:center;padding:12px 6px;border-radius:10px;background:var(--soft);font-weight:800;text-decoration:none;color:var(--teal);font-size:17px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -155,7 +165,7 @@ table.thn{width:100%;border-collapse:collapse;table-layout:fixed;background:var(
   <div class="wrap">
     <div class="top"><b id="pname">Paguyuban Queen Garden 6</b><span><span id="today"></span> · <span id="role">Memuat akses…</span> <button id="authBtn" class="hbtn" type="button">Masuk</button></span></div>
     <nav id="nav">
-      <a href="#dashboard" title="Beranda"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg><span>Beranda</span></a><a href="#warga" data-r="p" title="Warga"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Warga</span></a><a href="#iuran" title="Iuran"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/><path d="m8.5 15 2.5 2.5 4.5-4.5"/></svg><span>Iuran</span></a><a href="#kas" data-r="p" title="Kas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3"/><path d="M3 7h16a2 2 0 0 1 2 2v3h-5a2 2 0 0 0 0 4h5"/></svg><span>Kas</span></a><a href="#ronda" title="Ronda & jimpitan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>Ronda</span></a><a href="#kegiatan" title="Kegiatan"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/><path d="M8 13h2M14 13h2M8 17h2M14 17h2"/></svg><span>Kegiatan</span></a><a href="#pengurus" title="Pengurus"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="14" rx="2"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><circle cx="9" cy="13" r="2"/><path d="M6 17.5a3 3 0 0 1 6 0M15 12h4M15 15.5h3"/></svg><span>Pengurus</span></a><a href="#pengaturan" data-r="p" title="Pengaturan"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Pengaturan</span></a>
+      <a href="#dashboard" title="Beranda"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg><span>Beranda</span></a><a href="#warga" data-r="p" title="Warga"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Warga</span></a><a href="#iuran" title="Iuran"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/><path d="m8.5 15 2.5 2.5 4.5-4.5"/></svg><span>Iuran</span></a><a href="#kas" data-r="p" title="Kas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3"/><path d="M3 7h16a2 2 0 0 1 2 2v3h-5a2 2 0 0 0 0 4h5"/></svg><span>Kas</span></a><a href="#ronda" title="Ronda & jimpitan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>Ronda</span></a><a href="#kegiatan" title="Kegiatan"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/><path d="M8 13h2M14 13h2M8 17h2M14 17h2"/></svg><span>Kegiatan</span></a><a href="#pengurus" title="Pengurus"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="14" rx="2"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><circle cx="9" cy="13" r="2"/><path d="M6 17.5a3 3 0 0 1 6 0M15 12h4M15 15.5h3"/></svg><span>Pengurus</span></a><a href="#adart" title="AD ART"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M9 7h7M9 11h5"/></svg><span>AD ART</span></a><a href="#pengaturan" data-r="p" title="Pengaturan"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Pengaturan</span></a>
     </nav>
   </div>
 </header>
@@ -177,6 +187,7 @@ table.thn{width:100%;border-collapse:collapse;table-layout:fixed;background:var(
     <div class="card"><h2>Ronda malam ini</h2><div id="dRonda"></div></div>
     <div class="card"><h2>Kegiatan terdekat</h2><div id="dKeg"></div></div>
     <div class="card" data-r="p"><h2>Belum bayar iuran bulan ini</h2><div id="dTung"></div></div>
+  <div class="card adcard"><h2>AD ART</h2><p class="muted" style="margin-top:-6px">Aturan bersama warga Queen Garden 6</p><div class="adbtn"><a href="#adart" data-ago="baca">Baca</a><a href="#adart" data-ago="tanya">Tanya</a><a href="#adart" data-ago="usul">Usul</a></div></div>
   </div>
   <details class="rinci" id="dRinci"><summary>Lihat rincian uang</summary>
   <div class="card lapkas">
@@ -253,6 +264,30 @@ table.thn{width:100%;border-collapse:collapse;table-layout:fixed;background:var(
 <section data-v="pengurus">
   <div class="bar"><h2>Daftar pengurus</h2><button class="pri" data-add="pengurus" data-r="p">+ Tambah pengurus</button></div>
   <div class="peng" id="pList"></div>
+</section>
+
+<section data-v="adart">
+  <div class="bar"><h2>AD ART</h2><a id="aPdf" class="btn" href="/api/adart/pdf" target="_blank" rel="noopener" hidden>Buka PDF</a><label class="btn" data-r="a">Ganti dokumen<input type="file" id="aUp" accept="application/pdf" hidden></label></div>
+  <p id="aUpMsg" class="muted" data-r="a"></p>
+  <div class="seg" id="aMode" role="tablist"><button type="button" data-amode="baca" class="on">Baca</button><button type="button" data-amode="tanya">Tanya</button><button type="button" data-amode="usul">Usul <span id="usN" class="nbad"></span></button></div>
+  <div id="a_baca"><div id="aIsi"></div></div>
+  <div id="a_tanya" hidden>
+    <form id="aQF" class="qrow"><input id="aQ" type="search" placeholder="Tulis pertanyaan, misalnya: jam ronda" enterkeyhint="search" autocomplete="off"><button class="pri">Tanya</button></form>
+    <div id="aContoh" class="chips"></div>
+    <div id="aJawab"></div>
+  </div>
+  <div id="a_usul" hidden>
+    <form id="usF" class="card">
+      <p class="muted" style="margin-top:0">Punya usulan perbaikan AD ART? Tulis di sini. Usulan hanya dibaca pengurus dan dibahas di Pertemuan Bulanan.</p>
+      <label>Bagian yang ingin diperbaiki<select id="usPasal"><option value="Umum">Umum / pasal baru</option></select></label>
+      <label>Usulan<textarea id="usIsi" rows="4" maxlength="1000" required minlength="10" placeholder="Tulis usulan perbaikannya"></textarea></label>
+      <label>Nama atau blok rumah (boleh kosong)<input id="usNama" maxlength="60" autocomplete="off"></label>
+      <label class="hp" aria-hidden="true">Website<input id="usWeb" tabindex="-1" autocomplete="off"></label>
+      <button class="pri" id="usKirim">Kirim usulan</button>
+      <p id="usMsg" class="muted" role="status"></p>
+    </form>
+    <div id="usBox" hidden><h3 style="margin:20px 0 10px">Usulan masuk</h3><div id="usList"></div></div>
+  </div>
 </section>
 
 <section data-v="pengaturan">
@@ -793,7 +828,7 @@ async function download(v){
 }
 
 /* ---------- routing & events ---------- */
-const VIEWS=['dashboard','warga','iuran','kas','ronda','jimpitan','kegiatan','pengurus','pengaturan'];
+const VIEWS=['dashboard','warga','iuran','kas','ronda','jimpitan','kegiatan','pengurus','adart','pengaturan'];
 function route(){let v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'dashboard';if(v==='jimpitan')v='ronda';
   if((v==='warga'&&!isP())||((v==='pengaturan'||v==='kas')&&!isP()))v='dashboard';
   document.querySelectorAll('section[data-v]').forEach(s=>s.classList.toggle('on',s.dataset.v===v));
@@ -955,6 +990,119 @@ document.addEventListener('click',async e=>{const d=e.target.closest('[data-udel
 $('uF').onsubmit=async e=>{e.preventDefault();try{await api('/users',{method:'POST',body:JSON.stringify({nama:$('uNama').value.trim(),username:$('uUser').value.trim().toLowerCase(),role:$('uRole').value,password:$('uPass').value})});e.target.reset();loadUsers()}catch(x){alertBox(x.message)}};
 function alertBox(t){$('uList').insertAdjacentHTML('afterbegin',`<p class="muted" style="color:var(--claret)">${esc(t||'Gagal menyimpan akun.')}</p>`)}
 }
+</script>
+<script>
+/* ---------- AD ART: baca, tanya (cari pasal, tanpa AI), usul ---------- */
+(()=>{const {api,meP}=window.QG6;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));let tt;const toast=m=>{const t=document.getElementById('toast');t.textContent=m;t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',3200)};
+async function pdfLines(pdfjs,buf){
+  const doc=await pdfjs.getDocument({data:buf}).promise;const out=[];
+  for(let i=1;i<=doc.numPages;i++){const pg=await doc.getPage(i);const tc=await pg.getTextContent();let line='';
+    for(const it of tc.items){line+=it.str;if(it.hasEOL){out.push(line);line=''}}if(line)out.push(line)}
+  return out.map(s=>s.replace(/\s+/g,' ').trim()).filter(Boolean)}
+function adartParse(lines){
+  const MK=/^(\(\d+\)|[a-z]\.|\d+\.|Kewajiban$|Hak$|Iuran\b|Jumlah\b|Tabungan\b|Arisan\b|Snack\b|Sosial\b|Sampah\b)/;
+  lines=lines.filter(l=>!/^AD\/ART Paguyuban Queen Garden 6/.test(l)&&!/^Halaman \d+/.test(l)&&!/^\d+$/.test(l)&&!/^Draf\b.*(disahkan|perbaikan)/i.test(l)&&!/^\[PERLU DIISI/.test(l));
+  let st=lines.findIndex(l=>/^BAB I$/.test(l));if(st<0)st=0;
+  const head=lines.slice(0,Math.max(0,lines.indexOf('Daftar Isi'))).join(' ');
+  const bab=[],pasal=[];let cb=null,cp=null,lamp=[],inL=false,pb=null;
+  for(const l of lines.slice(st)){
+    if(/^Disahkan di|^Ditetapkan di/.test(l)){cp=null;continue}
+    if(/^LAMPIRAN/.test(l)){inL=true;cp=null;lamp.push(l);continue}
+    if(inL){if(!/^\d+$/.test(l))lamp.push(l);continue}
+    let m;
+    if(pb){cb={no:pb,judul:l};bab.push(cb);pb=null;continue}
+    if(m=l.match(/^BAB ([IVXL]+)$/)){pb=m[1];cp=null;continue}
+    if(m=l.match(/^BAB ([IVXL]+)\s+(.+)$/)){cb={no:m[1],judul:m[2]};bab.push(cb);cp=null;continue}
+    if(m=l.match(/^Pasal (\d+)\.?\s+(.+)$/)){cp={no:+m[1],judul:m[2],bab:cb?.no||'',isi:[]};pasal.push(cp);continue}
+    if(!cp)continue;
+    if(!cp.isi.length||MK.test(l))cp.isi.push(l);else cp.isi[cp.isi.length-1]+=' '+l}
+  return{judul:head,bab,pasal,lampiran:lamp.join('\n')}}
+
+const STOP=new Set('apa apakah berapa bagaimana gimana kapan siapa dimana mana yang dan atau di ke dari untuk dengan ini itu saya aku kami kita bisa boleh bolehkah harus ada adalah jika kalau kalo bila saat pada dalam oleh juga akan sudah belum tidak tdk ga gak nggak enggak ya sih dong kah pak bu bapak ibu mas mbak tolong mohon tanya mau ingin per setiap tiap bagi sebagai secara lagi masih pun sama para hal nya paguyuban warga aturan diatur atur pasal adart ad art cara caranya tetap apabila seperti gimana bgmn brp kpn lama'.split(' '));
+const SYN={bayar:'iuran',duit:'iuran',biaya:'iuran',tarif:'iuran',nominal:'iuran',telat:'tunggak',nunggak:'tunggak',utang:'tunggak',hutang:'tunggak',siskamling:'ronda',kontrak:'sewa',ngontrak:'sewa',kos:'sewa',mati:'meninggal',wafat:'meninggal',opname:'rawat inap',rapat:'pertemuan',kumpul:'pertemuan',milih:'pilih',parkir:'kendaraan',mobil:'kendaraan',motor:'kendaraan',anjing:'hewan',kucing:'hewan',ayam:'hewan',ktp:'data diri',kk:'data diri',wa:'whatsapp',grup:'whatsapp',bantuan:'santunan',jam:'pukul',berisik:'suara',musik:'suara',knalpot:'suara',pju:'penerangan',agustusan:'agustus',lebaran:'halal bihalal',syawal:'halal bihalal',natal:'agama',nyepi:'agama',waisak:'agama',maling:'keamanan',pencurian:'keamanan'};
+const PRE=[['meng',['','k']],['meny',['s']],['mem',['','p']],['men',['','t']],['me',['']],['peng',['','k']],['peny',['s']],['pem',['','p']],['pen',['','t']],['pe',['']],['ber',['']],['be',['']],['ter',['']],['di',['']],['ke',['']],['se',['']]];
+function stems(w){w=w.toLowerCase();if(w.length<=4)return[w];w=w.replace(/(lah|kah|nya|pun)$/,'');const c=[w];
+  for(const[p,adds]of PRE)if(w.startsWith(p)&&w.length-p.length>=4){for(const a of adds)c.push(a+w.slice(p.length));break}
+  for(const x of [...c])for(const sf of ['kan','an','i'])if(x.endsWith(sf)&&x.length-sf.length>=4)c.push(x.slice(0,-sf.length));return[...new Set(c)]}
+const toks=s=>String(s).toLowerCase().replace(/rp\s?[\d.]+/g,' ').split(/[^a-z0-9]+/).filter(w=>w&&!/^\d+$/.test(w));
+const bag=s=>new Set(toks(s).flatMap(stems));
+function indeks(ad){const U=[];for(const p of ad.pasal){const jt=bag(p.judul);p.isi.forEach((t,i)=>U.push({p,i,t,st:bag(t),jt,num:/Rp|\d/.test(t),wkt:/^(\(\d+\) )?Waktu|pukul|tanggal/i.test(t)}))}
+  if(ad.lampiran){const p={no:0,judul:'Lampiran Daftar Inventaris',isi:[ad.lampiran.split('\n').slice(1).join(', ')]};U.push({p,i:0,t:p.isi[0],st:bag(p.isi[0]),jt:bag(p.judul)})}
+  const df=new Map;for(const u of U)for(const s of new Set([...u.st,...u.jt]))df.set(s,(df.get(s)||0)+1);return{U,df,N:U.length}}
+function cari(ix,q){const ql=q.toLowerCase();
+  const terms=[];for(const w of toks(q)){if(STOP.has(w))continue;const alt=new Set(stems(w));const s=SYN[w];if(s)s.split(' ').forEach(x=>stems(x).forEach(y=>alt.add(y)));terms.push([...alt])}
+  if(!terms.length)return{hasil:[]};
+  const idf=s=>{const d=ix.df.get(s);return d?Math.log(1+ix.N/d):0};
+  const wantN=/berapa|brp|jumlah|besar|biaya/.test(ql),wantT=/kapan|kpn|jam berapa|hari apa|tanggal/.test(ql);
+  const per=new Map;
+  for(const u of ix.U){let sc=0,hit=0;for(const alt of terms){let best=0;for(const s of alt){const v=(u.st.has(s)?idf(s):0)+(u.jt.has(s)?2.5*idf(s):0);if(v>best)best=v}if(best){sc+=best;hit++}}
+    if(!sc)continue;sc*=0.4+0.6*hit/terms.length;if(wantN&&u.num)sc*=1.4;if(wantT&&u.wkt)sc*=1.8;
+    const e=per.get(u.p.no)||{p:u.p,best:[],cov:0};e.best.push({u,sc,hit});per.set(u.p.no,e)}
+  const out=[...per.values()].map(e=>{e.best.sort((a,b)=>b.sc-a.sc);e.cov=Math.max(...e.best.map(b=>b.hit))/terms.length;e.sc=e.best[0].sc+0.2*e.best.slice(1,3).reduce((a,b)=>a+b.sc,0);return e})
+    .filter(e=>e.cov>=(terms.length>=3?0.5:terms.length===2?0.5:1)).sort((a,b)=>b.sc-a.sc);
+  const top=out[0]?.sc||0;return{hasil:top<2.5?[]:out.filter(e=>e.sc>=top*0.65).slice(0,3)}}
+
+let AD=null,IX=null,aMode='baca',ME=null;
+const $a=id=>document.getElementById(id);
+const CONTOH=['Berapa iuran bulanan?','Kapan pertemuan bulanan?','Jam berapa ronda?','Berapa santunan kalau warga meninggal?','Kalau telat bayar iuran?','Apa kewajiban penyewa rumah?'];
+function setMode(m){aMode=m;document.querySelectorAll('[data-amode]').forEach(b=>b.classList.toggle('on',b.dataset.amode===m));for(const k of ['baca','tanya','usul'])$a('a_'+k).hidden=k!==m;if(m==='usul'&&ME&&['admin','pengurus'].includes(ME.role))loadUsul()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-amode]');if(b){setMode(b.dataset.amode);return}
+  const g=e.target.closest('[data-ago]');if(g){e.preventDefault();location.hash='adart';setMode(g.dataset.ago);return}
+  const p=e.target.closest('[data-apasal]');if(p){e.preventDefault();bukaPasal(+p.dataset.apasal);return}
+  const c=e.target.closest('[data-aq]');if(c){$a('aQ').value=c.dataset.aq;tanya();return}
+  const u=e.target.closest('[data-ausul]');if(u){e.preventDefault();setMode('usul');$a('usPasal').value=u.dataset.ausul;$a('usIsi').focus();return}});
+const ayat=t=>{if(/^Iuran Jumlah Kegunaan/.test(t))return'';const r=t.match(/^(.+?) (Rp [\d.]+|Sukarela)\s*(.*)$/);if(r&&!/^\(/.test(t))return`<p class="ay sub">• <b>${esc(r[1])}: ${esc(r[2])}</b>${r[3]?' · '+esc(r[3]):''}</p>`;const m=t.match(/^(\(\d+\)|[a-z]\.|\d+\.)\s+(.*)$/);return m?`<p class="ay${/^[a-z]\./.test(m[1])?' sub':''}"><b>${esc(m[1])}</b> ${esc(m[2])}</p>`:/^(Kewajiban|Hak)$/.test(t)?`<h5>${esc(t)}</h5>`:`<p class="ay">${esc(t)}</p>`};
+const pasalHtml=p=>`<div class="psl" id="psl${p.no}"><h4>Pasal ${p.no}. ${esc(p.judul)}</h4>${p.isi.map(ayat).join('')}<a href="#" class="usl" data-ausul="Pasal ${p.no}">Usulkan perbaikan pasal ini</a></div>`;
+function renderBaca(){const el=$a('aIsi');
+  if(!AD){el.innerHTML='<p class="muted">Memuat…</p>';return}
+  if(AD.kosong){el.innerHTML='<div class="card"><p>Dokumen AD ART belum diunggah.</p><p class="muted" data-r="a">Admin bisa mengunggah PDF-nya lewat tombol "Ganti dokumen" di atas.</p></div>';return}
+  $a('aPdf').hidden=!AD.adaPdf;
+  el.innerHTML=AD.bab.map(b=>{const ps=AD.pasal.filter(p=>p.bab===b.no);return`<details class="bab" data-bab="${esc(b.no)}"><summary><b>BAB ${esc(b.no)}</b> ${esc(b.judul[0]+b.judul.slice(1).toLowerCase())}<span class="muted">Pasal ${ps[0]?.no}${ps.length>1?'–'+ps[ps.length-1].no:''}</span></summary>${ps.map(pasalHtml).join('')}</details>`}).join('')
+    +(AD.lampiran?`<details class="bab"><summary><b>Lampiran</b> Daftar inventaris</summary><div class="psl">${AD.lampiran.split('\n').slice(2).map(l=>`<p class="ay">${esc(l)}</p>`).join('')}</div></details>`:'');
+  $a('usPasal').innerHTML='<option value="Umum">Umum / pasal baru</option>'+AD.pasal.map(p=>`<option value="Pasal ${p.no}">Pasal ${p.no}. ${esc(p.judul)}</option>`).join('')}
+function bukaPasal(n){setMode('baca');const el=$a('psl'+n);if(!el)return;el.closest('details').open=true;el.scrollIntoView({behavior:'smooth',block:'start'});el.classList.add('hl');setTimeout(()=>el.classList.remove('hl'),2000)}
+function tanya(){const q=$a('aQ').value.trim(),out=$a('aJawab');if(!q){out.innerHTML='';return}
+  if(!IX){out.innerHTML='<p class="muted">Dokumen AD ART belum tersedia.</p>';return}
+  const r=cari(IX,q);
+  if(!r.hasil.length){out.innerHTML=`<div class="card jw"><p><b>Tidak ditemukan di AD ART.</b></p><p class="muted">Hal ini mungkin belum diatur. Coba kata lain, atau kirim usulan supaya dibahas di Pertemuan Bulanan.</p><button type="button" class="pri" data-amode="usul">Kirim usulan</button></div>`;return}
+  const [a,...lain]=r.hasil,u=a.best.slice(0,2).sort((x,y)=>x.u.i-y.u.i);
+  out.innerHTML=`<div class="card jw"><p class="muted">Menurut <b>Pasal ${a.p.no}${a.p.no?'':''}</b> (${esc(a.p.judul)}):</p>${u.map(x=>ayat(x.u.t)).join('')}${a.p.no?`<button type="button" data-apasal="${a.p.no}">Baca Pasal ${a.p.no} lengkap</button>`:''}</div>`
+   +(lain.length?`<p class="muted" style="margin:14px 0 6px">Pasal lain yang mungkin terkait:</p>`+lain.map(e=>`<a href="#" class="card jl" data-apasal="${e.p.no}"><b>Pasal ${e.p.no}. ${esc(e.p.judul)}</b><span class="muted">${esc(e.best[0].u.t.slice(0,110))}${e.best[0].u.t.length>110?'…':''}</span></a>`).join(''):'')
+   +'<p class="muted kecil">Jawaban diambil langsung dari isi AD ART. Untuk hal yang belum jelas, tanyakan ke pengurus.</p>'}
+async function muat(){try{AD=await api('/adart');if(!AD.kosong){IX=indeks(AD)}}catch{AD={kosong:true}}renderBaca()}
+/* usulan */
+let uT0=Date.now();
+async function kirimUsul(e){e.preventDefault();const b=$a('usKirim'),m=$a('usMsg');b.disabled=true;m.textContent='Mengirim…';
+  try{await api('/usulan',{method:'POST',body:JSON.stringify({pasal:$a('usPasal').value,isi:$a('usIsi').value,nama:$a('usNama').value,web:$a('usWeb').value,t:Date.now()-uT0})});
+    $a('usIsi').value='';m.textContent='Terima kasih, usulan sudah terkirim. Pengurus akan membahasnya di Pertemuan Bulanan.';m.className='ok'}
+  catch(x){m.textContent=x.message||'Gagal mengirim, coba lagi.';m.className='err'}b.disabled=false}
+const ST={baru:'Baru',dibahas:'Sedang dibahas',diterima:'Diterima',ditolak:'Tidak dipakai'};
+async function loadUsul(){const el=$a('usList');el.innerHTML='<p class="muted">Memuat usulan…</p>';
+  try{const {usulan}=await api('/usulan');$a('usN').textContent=usulan.filter(u=>u.status==='baru').length||'';
+    el.innerHTML=usulan.length?usulan.map(u=>`<div class="card usul"><div class="uh"><b>${esc(u.pasal||'Umum')}</b><span class="muted">${esc(new Date(u.waktu).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'}))}${u.nama?' · '+esc(u.nama):''}</span></div><p>${esc(u.isi)}</p><div class="bar"><select data-ust="${esc(u.id)}" aria-label="Status">${Object.entries(ST).map(([k,v])=>`<option value="${k}"${u.status===k?' selected':''}>${v}</option>`).join('')}</select><button type="button" class="del" data-udl="${esc(u.id)}">Hapus</button></div></div>`).join(''):'<p class="muted">Belum ada usulan.</p>'}
+  catch(x){el.innerHTML=`<p class="muted">${esc(x.message||'Gagal memuat usulan.')}</p>`}}
+document.addEventListener('change',async e=>{const s=e.target.closest('[data-ust]');if(!s)return;try{await api('/usulan/'+s.dataset.ust,{method:'PUT',body:JSON.stringify({status:s.value})});toast('Status usulan disimpan.')}catch(x){toast(x.message||'Gagal menyimpan.')}});
+document.addEventListener('click',async e=>{const d=e.target.closest('[data-udl]');if(!d)return;if(d.dataset.sure!=='1'){d.dataset.sure='1';d.textContent='Yakin hapus?';return}
+  try{await api('/usulan/'+d.dataset.udl,{method:'DELETE'});loadUsul()}catch(x){toast(x.message||'Gagal menghapus.')}});
+/* admin: ganti dokumen */
+async function gantiDok(f){const m=$a('aUpMsg');if(!f)return;if(f.type!=='application/pdf'){m.textContent='Pilih file PDF.';return}
+  m.textContent='Membaca PDF…';
+  try{const pdfjs=await import('/vendor/pdfjs/pdf.min.mjs');pdfjs.GlobalWorkerOptions.workerSrc='/vendor/pdfjs/pdf.worker.min.mjs';
+    const buf=await f.arrayBuffer(),t=adartParse(await pdfLines(pdfjs,new Uint8Array(buf.slice(0))));
+    if(t.pasal.length<5){m.textContent='Isi PDF tidak dikenali. Pastikan judul pasal ditulis "Pasal 1. Judul".';return}
+    m.textContent=`Ditemukan ${t.bab.length} BAB dan ${t.pasal.length} pasal. Menyimpan…`;
+    await api('/adart/pdf',{method:'PUT',body:buf,headers:{'content-type':'application/pdf'}});
+    await api('/adart/teks',{method:'PUT',body:JSON.stringify({...t,adaPdf:true,file:f.name})});
+    m.textContent=`Tersimpan: ${t.bab.length} BAB, ${t.pasal.length} pasal. Tanya jawab langsung memakai versi ini.`;await muat()}
+  catch(x){m.textContent=x.message||'Gagal mengganti dokumen.'}}
+document.addEventListener('DOMContentLoaded',()=>{});
+$a('aQF').onsubmit=e=>{e.preventDefault();tanya()};
+$a('aContoh').innerHTML=CONTOH.map(q=>`<button type="button" class="chip" data-aq="${esc(q)}">${esc(q)}</button>`).join('');
+$a('usF').onsubmit=kirimUsul;$a('aUp').onchange=e=>gantiDok(e.target.files[0]);
+meP.then(m=>{ME=m.user;if(ME&&['admin','pengurus'].includes(ME.role))$a('usBox').hidden=false});
+muat();
+})();
 </script>
 </body>
 </html>
