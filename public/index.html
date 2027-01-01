@@ -94,7 +94,7 @@ body.ro [data-r=p],body:not(.adm) [data-r=a]{display:none!important}
 section[data-v=dashboard] .grid2{margin-top:16px}
 .rinci{margin-top:16px}.rinci>summary{list-style:none;cursor:pointer;min-height:52px;display:flex;align-items:center;justify-content:center;gap:8px;border:2px solid var(--ink);border-radius:12px;font-weight:700;font-size:17px}
 .rinci>summary::-webkit-details-marker{display:none}.rinci>summary::after{content:"▾"}.rinci[open]>summary::after{content:"▴"}.rinci[open]>summary{margin-bottom:16px}
-.lunas{color:var(--teal);font-weight:700}
+.lunas{color:var(--teal);font-weight:700}.more{display:block;width:100%;margin:10px 0 0;padding:14px;border:2px solid var(--teal);border-radius:12px;background:var(--card);color:var(--teal);font-size:17px;font-weight:700;cursor:pointer}
 .seg{display:flex;gap:0;margin:0 0 12px;border:2px solid var(--teal);border-radius:12px;overflow:hidden}.seg button{flex:1;padding:12px;border:0;background:var(--card);color:var(--teal);font-size:17px;font-weight:700;cursor:pointer}.seg button.on{background:var(--teal);color:#fff}
 table.thn{width:100%;border-collapse:collapse;table-layout:fixed;background:var(--card);border-radius:12px;overflow:hidden}.thn th,.thn td{padding:8px 0;text-align:center;border-bottom:1px solid var(--line);font-size:12px}.thn th:first-child,.thn td:first-child{width:50px;text-align:left;padding-left:8px;font-size:14px}.thn th{background:var(--soft);color:var(--mute);font-weight:600;font-size:11px}
 .c{font-weight:800;font-size:15px;font-style:normal}.c.ok{color:var(--teal)}.c.half{color:#c07a00}.c.no{color:var(--claret)}.c.nanti{color:var(--mute)}
@@ -240,7 +240,7 @@ table.thn{width:100%;border-collapse:collapse;table-layout:fixed;background:var(
 
 <section data-v="kegiatan">
   <div class="bar"><h2>Kegiatan</h2><select id="gF"><option value="">Semua jenis</option><option>Bulanan</option><option>Tahunan</option><option>Insidental</option></select><button data-r="p" id="rutinBtn">+ Jadwal rutin</button><button class="pri" data-add="kegiatan" data-r="p">+ Tambah kegiatan</button></div>
-  <h3 style="margin:8px 0">Akan datang</h3><div id="gUp"></div>
+  <h3 style="margin:8px 0" id="gUpH">Akan datang</h3><div id="gUp"></div><div id="gMore"></div>
   <h3 style="margin:24px 0 8px">Sudah lewat</h3><div id="gPast"></div>
 </section>
 
@@ -532,10 +532,16 @@ function renderKas(){
   $('kList').innerHTML=R.length?`<table class="stack"><thead><tr><th>Tanggal</th><th>Keterangan</th><th>Kategori</th><th class="n">Masuk</th><th class="n">Keluar</th></tr></thead><tbody>${R.map(r=>`<tr${r.virt?'':` class="click" data-edit="kas" data-id="${esc(r.id)}" tabindex="0"`}><td>${esc(fdate(r.tanggal))}</td><td>${esc(r.ket)}${r.virt?' <span class="muted">(otomatis)</span>':''}</td><td><span class="tag">${esc(r.kategori||'')}</span>${r.dana==='Dana sosial'?' <span class="tag out">Dana sosial</span>':''}</td><td class="n" style="color:var(--teal)">${r.jenis==='Masuk'?esc(rp(r.nominal)):''}</td><td class="n" style="color:var(--claret)">${r.jenis==='Keluar'?esc(rp(r.nominal)):''}</td></tr>`).join('')}</tbody></table>`:'<div class="card empty">Belum ada transaksi pada periode ini.</div>';
 }
 
+let gAll=false;
+document.addEventListener('click',e=>{if(e.target.id==='gAllBtn'){gAll=!gAll;renderKeg()}});
 function renderKeg(){
   const f=$('gF').value,K=sorted('kegiatan',(a,b)=>(a.tanggal||'').localeCompare(b.tanggal||'')).filter(k=>!f||k.jenis===f);
   const tbl=(A,rev)=>A.length?`<table class="stack"><thead><tr><th>Tanggal</th><th>Kegiatan</th><th>Jenis</th><th>Lokasi</th><th>PJ</th><th class="n">Anggaran</th><th>Status</th></tr></thead><tbody>${(rev?[...A].reverse():A).map(k=>`<tr class="click" data-edit="kegiatan" data-id="${esc(k.id)}" tabindex="0"><td>${esc(fdate(k.tanggal))}${k.waktu?'<br><span class="muted">'+esc(k.waktu)+'</span>':''}</td><td><b>${esc(k.nama)}</b></td><td>${esc(k.jenis||'')}</td><td>${esc(lokText(k))}</td><td>${esc(k.pj||'')}</td><td class="n">${k.anggaran?esc(rp(k.anggaran)):''}</td><td><span class="tag${k.status==='Selesai'?' in':k.status==='Batal'?' out':''}">${esc(k.status||'Rencana')}</span></td></tr>`).join('')}</tbody></table>`:'<div class="card empty">Tidak ada.</div>';
-  $('gUp').innerHTML=tbl(K.filter(k=>(k.tanggal||'')>=TODAY));
+  const U=K.filter(k=>(k.tanggal||'')>=TODAY),d=new Date(TODAY+'T12:00');d.setMonth(d.getMonth()+2);
+  const lim=`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`,S=U.filter(k=>k.tanggal<=lim),rest=U.length-S.length;
+  $('gUpH').textContent=gAll?'Akan datang (semua)':'Akan datang (2 bulan ke depan)';
+  $('gUp').innerHTML=gAll||S.length?tbl(gAll?U:S):'<div class="card empty">Tidak ada kegiatan dalam 2 bulan ke depan.</div>';
+  $('gMore').innerHTML=rest?`<button type="button" class="more" id="gAllBtn">${gAll?'Tampilkan 2 bulan saja':`Tampilkan semuanya (${rest} kegiatan lagi)`}</button>`:'';
   $('gPast').innerHTML=tbl(K.filter(k=>(k.tanggal||'')<TODAY),1);
 }
 const pengList=()=>sorted('pengurus',(a,b)=>(num(a.urut)||99)-(num(b.urut)||99)||String(a.jabatan).localeCompare(String(b.jabatan)));
