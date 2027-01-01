@@ -75,8 +75,8 @@ ul.list li>span:first-child{flex:1 1 auto}ul.list li>b{flex:none}
 .iur th:first-child{background:var(--soft)}
 .cell{width:44px;height:44px;min-height:0;padding:0;border-radius:8px;border:1px solid var(--line);background:transparent;font-size:15px}
 .cell.ok{background:var(--teal);border-color:var(--teal);color:#fff}
-.dual{display:flex;gap:3px}.dual .cell{width:34px;height:44px;font-size:13px;color:var(--mute)}
-.dual .cell.ok{color:#fff}.dual .cs.ok{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.dual{display:flex;gap:3px}.cell.cx{display:flex;align-items:center;justify-content:center;border-style:dashed}.dual .cell{width:34px;height:44px;font-size:13px;color:var(--mute)}
+.dual .cell.ok{color:#fff}.dual .ck.ok{background:var(--claret);border-color:var(--claret)}.dual .cs.ok{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .cell.late{border:2px solid var(--claret)}
 .peng{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px}
 .peng .card{cursor:pointer}
@@ -211,7 +211,7 @@ table.thn{width:100%;border-collapse:collapse;table-layout:fixed;background:var(
     <div class="card kpi"><small>Selisih periode</small><b id="kNet">–</b></div>
     <div class="card kpi"><small id="kSaldoL">Saldo akhir</small><b id="kSaldo">–</b></div>
   </div>
-  <p class="muted">Ada dua dana: <b>Kas umum</b> (iuran kas, jimpitan, pemasukan lain) dan <b>Dana sosial</b> (iuran sosial). Pembayaran iuran dan jimpitan otomatis masuk sebagai pemasukan, dikelompokkan per bulan pembayaran.</p>
+  <p class="muted">Ada dua dana: <b>Kas umum</b> (iuran kas, iuran konsumsi, jimpitan, pemasukan lain) dan <b>Dana sosial</b> (iuran sosial). Pembayaran iuran dan jimpitan otomatis masuk sebagai pemasukan, dikelompokkan per bulan pembayaran.</p>
   <div id="kList"></div>
 </section>
 
@@ -254,6 +254,7 @@ table.thn{width:100%;border-collapse:collapse;table-layout:fixed;background:var(
   <form class="set" id="setF">
     <label>Nama paguyuban<input id="sNama" maxlength="80"></label>
     <label>Iuran kas per rumah per bulan (Rp)<input id="sIuran" type="number" min="0" step="1000" inputmode="numeric"></label>
+    <label>Iuran konsumsi per rumah per bulan (Rp)<input id="sIurK" type="number" min="0" step="1000" inputmode="numeric"></label>
     <label>Iuran sosial per rumah per bulan (Rp)<input id="sIurS" type="number" min="0" step="1000" inputmode="numeric"></label>
     <label>Jimpitan per rumah per malam (Rp)<input id="sJimp" type="number" min="0" step="100" inputmode="numeric"></label>
     <label>Saldo awal kas umum (Rp)<input id="sSaldo" type="number" step="1000" inputmode="numeric"></label>
@@ -341,7 +342,7 @@ const rp=n=>'Rp '+Math.round(+n||0).toLocaleString('id-ID');
 const fdate=s=>{if(!s)return '';const[y,m,d]=s.split('-');return `${+d} ${BLN[+m-1]} ${y}`};
 const num=v=>{const n=parseFloat(v);return isFinite(n)?n:0};
 
-const DEF={nama:'Paguyuban Queen Garden 6',iuran:20000,iuranSosial:10000,jimpitan:500,saldoAwal:0,saldoAwalSosial:0,katIn:'Donasi, Sumbangan kegiatan, Sewa fasilitas, Lainnya',katOut:'Kebersihan/sampah, Kerja bakti, Keamanan, Kegiatan, Perbaikan fasilitas, Listrik & air, Sosial, Administrasi, Lainnya'};
+const DEF={nama:'Paguyuban Queen Garden 6',iuran:10000,iuranKonsumsi:10000,iuranSosial:5000,jimpitan:500,saldoAwal:0,saldoAwalSosial:0,katIn:'Donasi, Sumbangan kegiatan, Sewa fasilitas, Lainnya',katOut:'Kebersihan/sampah, Kerja bakti, Keamanan, Kegiatan, Perbaikan fasilitas, Listrik & air, Sosial, Administrasi, Lainnya'};
 let cfg={...DEF};
 const data={rumah:new Map,warga:new Map,iuran:new Map,kas:new Map,kegiatan:new Map,pengurus:new Map,ronda:new Map,laporan:new Map,jimpitan:new Map};
 let assets=null,db=null,loaded=new Set,canWrite=true,ROLE='warga';
@@ -427,14 +428,17 @@ const wargaList=()=>sorted('warga',byBlok);
 const aktif=()=>wargaList().filter(w=>w.huni!=='Kosong');
 
 function iurDoc(wid,y){return data.iuran.get(`${wid}_${y}`)||{}}
-const IJ={m:{nama:'Iuran kas',dana:'Kas umum',nom:()=>cfg.iuran},s:{nama:'Iuran sosial',dana:'Dana sosial',nom:()=>cfg.iuranSosial}};
+const IJ={m:{nama:'Iuran kas',dana:'Kas umum',nom:()=>cfg.iuran,h:'K'},k:{nama:'Iuran konsumsi',dana:'Kas umum',nom:()=>cfg.iuranKonsumsi??DEF.iuranKonsumsi,h:'Ko'},s:{nama:'Iuran sosial',dana:'Dana sosial',nom:()=>cfg.iuranSosial,h:'S'}};
+// Iuran konsumsi wajib mulai Januari 2027 (keputusan widya); sebelumnya hanya kas + sosial
+const KONS_MULAI='2027-01',IK=['m','k','s'];
+const iurNeed=(y,m)=>`${y}-${pad(m)}`>=KONS_MULAI?IK:['m','s'];
 function iurPay(wid,y,m,k='m'){return (iurDoc(wid,y)[k]||{})[pad(m)]}
-const iurBoth=(wid,y,m)=>iurPay(wid,y,m,'m')&&iurPay(wid,y,m,'s');
+const iurBoth=(wid,y,m)=>iurNeed(y,m).every(k=>iurPay(wid,y,m,k));
 
 /* ledger: kas + iuran grouped by payment month */
 function ledger(){
   const rows=sorted('kas',()=>0).map(r=>({...r,dana:r.dana||'Kas umum',nominal:num(r.nominal)}));
-  for(const j of['m','s']){const g={};
+  for(const j of IK){const g={};
   for(const[id,d]of data.iuran){for(const[mm,p]of Object.entries(d[j]||{})){if(!p?.tgl)continue;const k=p.tgl.slice(0,7);(g[k]=g[k]||{n:0,c:0,last:''});g[k].n+=num(p.n);g[k].c++;if(p.tgl>g[k].last)g[k].last=p.tgl}}
   for(const[k,v]of Object.entries(g))rows.push({id:'iur'+j+'_'+k,virt:1,dana:IJ[j].dana,tanggal:v.last,jenis:'Masuk',kategori:IJ[j].nama,ket:`${IJ[j].nama} ${BLNF[+k.slice(5)-1]} ${k.slice(0,4)} (${v.c} pembayaran)`,nominal:v.n})}
   const gj={};
@@ -477,40 +481,40 @@ function renderWarga(){
   const W=wargaList().filter(w=>!q||`${w.blok} ${w.nama} ${w.telp}`.toLowerCase().includes(q));
   const A=aktif();
   $('wSum').textContent=`${data.warga.size} rumah terdaftar · ${A.length} dihuni · ${A.reduce((s,w)=>s+num(w.jiwa),0)} jiwa. Klik baris untuk mengubah.`;
-  $('wList').innerHTML=W.length?`<table class="stack"><thead><tr><th>Blok</th><th>Kepala keluarga</th><th>No. HP</th><th class="n">Jiwa</th><th>Status</th><th>Dokumen</th><th>Iuran ${BLN[CM-1]}</th></tr></thead><tbody>${W.map(w=>`<tr class="click" data-edit="warga" data-id="${esc(w.id)}" tabindex="0"><td><b>${esc(w.blok)}</b></td><td>${esc(bp(w.nama))}</td><td>${esc(w.telp)}</td><td class="n">${esc(w.jiwa||'')}</td><td>${esc(w.status||'')}${w.huni==='Kosong'?' <span class="tag">Kosong</span>':''}</td><td>${[w.fotoKK&&'KK',w.fotoKTP&&'KTP'].filter(Boolean).map(x=>`<span class="tag in">${x}</span>`).join(' ')||'<span class="muted">–</span>'}</td><td>${w.huni==='Kosong'?'':iurPay(w.id,CY,CM)?'':''}${w.huni==='Kosong'?'':['m','s'].map(k=>`<span class="tag ${iurPay(w.id,CY,CM,k)?'in':'out'}">${k==='m'?'Kas':'Sosial'}</span>`).join(' ')}</td></tr>`).join('')}</tbody></table>`:`<div class="card empty">${q?'Tidak ada yang cocok.':'Belum ada warga. Tekan “Tambah warga” untuk mulai.'}</div>`;
+  $('wList').innerHTML=W.length?`<table class="stack"><thead><tr><th>Blok</th><th>Kepala keluarga</th><th>No. HP</th><th class="n">Jiwa</th><th>Status</th><th>Dokumen</th><th>Iuran ${BLN[CM-1]}</th></tr></thead><tbody>${W.map(w=>`<tr class="click" data-edit="warga" data-id="${esc(w.id)}" tabindex="0"><td><b>${esc(w.blok)}</b></td><td>${esc(bp(w.nama))}</td><td>${esc(w.telp)}</td><td class="n">${esc(w.jiwa||'')}</td><td>${esc(w.status||'')}${w.huni==='Kosong'?' <span class="tag">Kosong</span>':''}</td><td>${[w.fotoKK&&'KK',w.fotoKTP&&'KTP'].filter(Boolean).map(x=>`<span class="tag in">${x}</span>`).join(' ')||'<span class="muted">–</span>'}</td><td>${w.huni==='Kosong'?'':iurPay(w.id,CY,CM)?'':''}${w.huni==='Kosong'?'':iurNeed(CY,CM).map(k=>`<span class="tag ${iurPay(w.id,CY,CM,k)?'in':'out'}">${IJ[k].nama.replace('Iuran ','').replace(/^./,c=>c.toUpperCase())}</span>`).join(' ')}</td></tr>`).join('')}</tbody></table>`:`<div class="card empty">${q?'Tidak ada yang cocok.':'Belum ada warga. Tekan “Tambah warga” untuk mulai.'}</div>`;
 }
 
 let iMode='bulan';
 document.addEventListener('click',e=>{const t=e.target.closest('[data-imode]');if(!t)return;iMode=t.dataset.imode;document.querySelectorAll('[data-imode]').forEach(b=>b.classList.toggle('on',b===t));renderIuran()});
 function renderIuranTahun(){
   const y=+$('iY').value||CY,H=rumahList(),now=y<CY?12:y>CY?0:CM;
-  const cell=(id,m)=>{const a=iurPay(id,y,m,'m'),b=iurPay(id,y,m,'s');if(a&&b)return'<td class="c ok">✓</td>';if(a||b)return'<td class="c half">½</td>';return m<=now?'<td class="c no">✗</td>':'<td class="c nanti"></td>'};
+  const cell=(id,m)=>{const N=iurNeed(y,m),c=N.filter(k=>iurPay(id,y,m,k)).length;if(c===N.length)return'<td class="c ok">✓</td>';if(c)return'<td class="c half">½</td>';return m<=now?'<td class="c no">✗</td>':'<td class="c nanti"></td>'};
   const lun=H.filter(w=>{for(let m=1;m<=now;m++)if(!iurBoth(w.id,y,m))return false;return true}).length;
   $('iInfo').innerHTML=H.length?(now?`<b style="font-size:18px">${lun} dari ${H.length} rumah</b> sudah lunas semua sampai ${BLNF[now-1]} ${y}.`:`Tahun ${y} belum dimulai.`)+`<span class="leg"><span><i class="c ok">✓</i> Lunas</span><span><i class="c half">½</i> Baru sebagian</span><span><i class="c no">✗</i> Belum bayar</span><span><i class="c nanti"></i> Belum waktunya</span></span>`:'';
-  $('iGrid').innerHTML=H.length?`<table class="thn"><thead><tr><th>Blok</th>${BLN.map(b=>`<th>${esc(b.slice(0,3))}</th>`).join('')}</tr></thead><tbody>${H.map(w=>`<tr><td><b>${esc(w.blok)}</b></td>${[1,2,3,4,5,6,7,8,9,10,11,12].map(m=>cell(w.id,m)).join('')}</tr>`).join('')}</tbody></table><p class="muted" style="font-size:14px">½ artinya baru satu yang dibayar: iuran kas atau iuran sosial. Pilih "Bulanan" untuk melihat rinciannya.</p>`:'<div class="card empty">Belum ada data rumah.</div>';
+  $('iGrid').innerHTML=H.length?`<table class="thn"><thead><tr><th>Blok</th>${BLN.map(b=>`<th>${esc(b.slice(0,3))}</th>`).join('')}</tr></thead><tbody>${H.map(w=>`<tr><td><b>${esc(w.blok)}</b></td>${[1,2,3,4,5,6,7,8,9,10,11,12].map(m=>cell(w.id,m)).join('')}</tr>`).join('')}</tbody></table><p class="muted" style="font-size:14px">½ artinya baru sebagian yang dibayar (kas, konsumsi, atau sosial). Pilih "Bulanan" untuk melihat rinciannya.</p>`:'<div class="card empty">Belum ada data rumah.</div>';
 }
 function renderIuranWarga(){
   if(iMode==='tahun')return renderIuranTahun();
   const y=+$('iY').value||CY,m=+$('iM').value||CM,H=rumahList();
-  const ok=(id,k)=>iurPay(id,y,m,k)?'<span class="lunas">✓ Lunas</span>':'<span class="belum">Belum</span>';
+  const N=iurNeed(y,m),ok=(id,k)=>!N.includes(k)?'<span class="muted">–</span>':iurPay(id,y,m,k)?'<span class="lunas">✓ Lunas</span>':'<span class="belum">Belum</span>';
   const lun=H.filter(w=>iurBoth(w.id,y,m)).length;
-  $('iInfo').innerHTML=H.length?`<b style="font-size:18px">${lun} dari ${H.length} rumah</b> sudah lunas bulan ${BLNF[m-1]} ${y}. Iuran kas ${esc(rp(cfg.iuran))} dan iuran sosial ${esc(rp(cfg.iuranSosial))} per bulan.`:'';
-  $('iGrid').innerHTML=H.length?`<table class="stack0"><thead><tr><th>Rumah</th><th>Iuran kas</th><th>Iuran sosial</th></tr></thead><tbody>${H.map(w=>`<tr><td><b>${esc(w.blok)}</b></td><td>${ok(w.id,'m')}</td><td>${ok(w.id,'s')}</td></tr>`).join('')}</tbody></table>`:'<div class="card empty">Belum ada data rumah.</div>';
+  $('iInfo').innerHTML=H.length?`<b style="font-size:18px">${lun} dari ${H.length} rumah</b> sudah lunas bulan ${BLNF[m-1]} ${y}.${N.includes('k')?` Iuran per bulan ${esc(rp(N.reduce((t,k)=>t+num(IJ[k].nom()),0)))}: kas ${esc(rp(IJ.m.nom()))}, konsumsi ${esc(rp(IJ.k.nom()))}, sosial ${esc(rp(IJ.s.nom()))}.`:''}`:'';
+  $('iGrid').innerHTML=H.length?`<table class="stack0 iw3"><thead><tr><th>Rumah</th><th>Kas</th><th>Konsumsi</th><th>Sosial</th></tr></thead><tbody>${H.map(w=>`<tr><td><b>${esc(w.blok)}</b></td><td>${ok(w.id,'m')}</td><td>${ok(w.id,'k')}</td><td>${ok(w.id,'s')}</td></tr>`).join('')}</tbody></table>`:'<div class="card empty">Belum ada data rumah.</div>';
 }
 function renderIuran(){
   $('iM').style.display=isP()||iMode==='tahun'?'none':'';$('iMode').style.display=isP()?'none':'';
   if(!isP())return renderIuranWarga();
   const y=+$('iY').value||CY;
   const W=isP()?wargaList():[...data.iuran.values()].filter(d=>d.tahun===y).map(d=>({id:d.warga,blok:d.blok||'?',nama:''})).sort(byBlok);
-  $('iInfo').textContent=!isP()?'Status pembayaran iuran per rumah. Hanya pengurus yang dapat mengubah.':`Tiap bulan punya dua centang: K = iuran kas (${rp(cfg.iuran)}), S = iuran sosial (${rp(cfg.iuranSosial)}). Nominal bisa diubah di Pengaturan. Klik kotak yang sudah lunas untuk melihat atau membatalkan. Garis merah = bulan sudah lewat dan belum dibayar.`;
+  $('iInfo').textContent=!isP()?'Status pembayaran iuran per rumah. Hanya pengurus yang dapat mengubah.':`Tiap bulan punya tiga centang: K = iuran kas (${rp(IJ.m.nom())}), Ko = iuran konsumsi (${rp(IJ.k.nom())}), S = iuran sosial (${rp(IJ.s.nom())}). Nominal bisa diubah di Pengaturan. Klik kotak yang sudah lunas untuk melihat atau membatalkan. Garis merah = bulan sudah lewat dan belum dibayar.`;
   if(!W.length){$('iGrid').innerHTML=`<div class="card empty">${isP()?'Tambahkan data warga dulu di tab Warga.':'Belum ada pembayaran tercatat tahun ini.'}</div>`;return}
-  const tot={m:Array(12).fill(0),s:Array(12).fill(0)},rb=t=>t?esc((t/1000).toLocaleString('id-ID'))+'rb':'';
-  const rows=W.map(w=>{const sm={m:0,s:0};const cells=BLN.map((b,i)=>`<td><div class="dual">${['m','s'].map(k=>{const p=iurPay(w.id,y,i+1,k);if(p){tot[k][i]+=num(p.n);sm[k]+=num(p.n)}
+  const tot={m:Array(12).fill(0),k:Array(12).fill(0),s:Array(12).fill(0)},rb=t=>t?esc((t/1000).toLocaleString('id-ID'))+'rb':'';
+  const rows=W.map(w=>{const sm={m:0,k:0,s:0};const cells=BLN.map((b,i)=>`<td><div class="dual">${IK.map(k=>{if(!iurNeed(y,i+1).includes(k))return'<span class="cell cx">–</span>';const p=iurPay(w.id,y,i+1,k);if(p){tot[k][i]+=num(p.n);sm[k]+=num(p.n)}
       const late=isP()&&!p&&w.huni!=='Kosong'&&(y<CY||(y===CY&&i+1<=CM));
-      return`<button class="cell c${k}${p?' ok':''}${late?' late':''}" data-iw="${esc(w.id)}" data-im="${i+1}" data-ik="${k}"${isP()?'':' disabled'} aria-label="${esc(w.blok)} ${BLNF[i]} ${IJ[k].nama} ${p?'lunas':'belum'}" title="${IJ[k].nama}">${p?'✓':k==='m'?'K':'S'}</button>`}).join('')}</div></td>`).join('');
-    return`<tr><td><b>${esc(w.blok)}</b> <span class="muted">${esc(bp(w.nama))}</span>${w.huni==='Kosong'?' <span class="tag">Kosong</span>':''}</td>${cells}<td class="n">K ${esc(rp(sm.m))}<br>S ${esc(rp(sm.s))}</td></tr>`}).join('');
+      return`<button class="cell c${k}${p?' ok':''}${late?' late':''}" data-iw="${esc(w.id)}" data-im="${i+1}" data-ik="${k}"${isP()?'':' disabled'} aria-label="${esc(w.blok)} ${BLNF[i]} ${IJ[k].nama} ${p?'lunas':'belum'}" title="${IJ[k].nama}">${p?'✓':IJ[k].h}</button>`}).join('')}</div></td>`).join('');
+    return`<tr><td><b>${esc(w.blok)}</b> <span class="muted">${esc(bp(w.nama))}</span>${w.huni==='Kosong'?' <span class="tag">Kosong</span>':''}</td>${cells}<td class="n">K ${esc(rp(sm.m))}<br>Ko ${esc(rp(sm.k))}<br>S ${esc(rp(sm.s))}</td></tr>`}).join('');
   const sum=a=>a.reduce((x,y)=>x+y,0);
-  $('iGrid').innerHTML=`<table class="iur"><thead><tr><th>Rumah</th>${BLN.map(b=>`<th>${b}</th>`).join('')}<th class="n">Total</th></tr></thead><tbody>${rows}<tr><td><b>Total</b></td>${BLN.map((b,i)=>`<td class="muted" style="font-size:13px">${tot.m[i]||tot.s[i]?`K ${rb(tot.m[i])}<br>S ${rb(tot.s[i])}`:''}</td>`).join('')}<td class="n"><b>K ${esc(rp(sum(tot.m)))}<br>S ${esc(rp(sum(tot.s)))}</b></td></tr></tbody></table>`;
+  $('iGrid').innerHTML=`<table class="iur"><thead><tr><th>Rumah</th>${BLN.map(b=>`<th>${b}</th>`).join('')}<th class="n">Total</th></tr></thead><tbody>${rows}<tr><td><b>Total</b></td>${BLN.map((b,i)=>`<td class="muted" style="font-size:13px">${tot.m[i]||tot.k[i]||tot.s[i]?`K ${rb(tot.m[i])}<br>Ko ${rb(tot.k[i])}<br>S ${rb(tot.s[i])}`:''}</td>`).join('')}<td class="n"><b>K ${esc(rp(sum(tot.m)))}<br>Ko ${esc(rp(sum(tot.k)))}<br>S ${esc(rp(sum(tot.s)))}</b></td></tr></tbody></table>`;
 }
 
 function kasRows(){const y=$('kY').value,m=$('kM').value,d=$('kD').value;return ledger().filter(r=>{const t=r.tanggal||'';return(!d||r.dana===d)&&(!y||t.startsWith(y))&&(!m||t.slice(5,7)===m)})}
@@ -583,7 +587,7 @@ function renderJim(){
   $('jList').innerHTML=!R.length?'<div class="card empty">Belum ada jimpitan tercatat pada bulan ini.</div>':sj?`<div class="card jdet"><button type="button" class="tutup" data-tutup="jim" aria-label="Tutup">×</button><h3>${esc(fdate(sj.tanggal))}</h3><p>Jumlah: <b>${esc(rp(sj.jumlah))}</b></p><p>Rumah: <b>${esc(sj.rumah||'–')}</b></p><p>Petugas: <b>${esc(sj.petugas||'–')}</b></p>${sj.catatan?`<p>Catatan: ${esc(sj.catatan)}</p>`:''}${isP()?`<button class="pri" data-edit="jimpitan" data-id="${esc(sj.id)}">Ubah</button>`:''}</div>`:'<p class="muted">Tekan tanggal yang ada angkanya untuk melihat rinciannya.</p>';
 }
 function renderSet(){
-  for(const[k,id]of[['nama','sNama'],['iuran','sIuran'],['iuranSosial','sIurS'],['saldoAwalSosial','sSaldoS'],['jimpitan','sJimp'],['saldoAwal','sSaldo'],['katIn','sKatIn'],['katOut','sKatOut']])if(document.activeElement!==$(id))$(id).value=cfg[k]??'';
+  for(const[k,id]of[['nama','sNama'],['iuran','sIuran'],['iuranKonsumsi','sIurK'],['iuranSosial','sIurS'],['saldoAwalSosial','sSaldoS'],['jimpitan','sJimp'],['saldoAwal','sSaldo'],['katIn','sKatIn'],['katOut','sKatOut']])if(document.activeElement!==$(id))$(id).value=cfg[k]??'';
   $('pname').textContent=cfg.nama||DEF.nama;
 }
 function renderAll(){renderSet();renderDash();renderLapKas();renderRonda();renderJim();renderWarga();renderIuran();renderKas();renderKeg();renderPeng()}
@@ -710,7 +714,7 @@ async function payIur(wid,y,m,p,K='m'){
 const csv=rows=>rows.map(r=>r.map(c=>{const s=String(c??'');return/[",\n;]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}).join(',')).join('\n');
 function csvFor(v){
   if(v==='warga')return csv([['Blok','Kepala keluarga','No HP','Jiwa','Status','Hunian','Mulai tinggal','Catatan','Foto KK','Foto KTP'],...wargaList().map(w=>[w.blok,w.nama,w.telp,w.jiwa,w.status,w.huni,w.mulai,w.catatan,w.fotoKK?'ada':'',w.fotoKTP?'ada':''])]);
-  if(v==='iuran'){const y=+$('iY').value||CY;return csv(['m','s'].flatMap(K=>[[IJ[K].nama+' '+y],['Blok','Nama',...BLNF,'Total'],...wargaList().map(w=>{let s=0;return[w.blok,w.nama,...BLN.map((b,i)=>{const p=iurPay(w.id,y,i+1,K);if(p)s+=num(p.n);return p?p.n:''}),s]}),[]]))}
+  if(v==='iuran'){const y=+$('iY').value||CY;return csv(IK.flatMap(K=>[[IJ[K].nama+' '+y],['Blok','Nama',...BLNF,'Total'],...wargaList().map(w=>{let s=0;return[w.blok,w.nama,...BLN.map((b,i)=>{const p=iurPay(w.id,y,i+1,K);if(p)s+=num(p.n);return p?p.n:''}),s]}),[]]))}
   if(v==='kas')return csv([['Tanggal','Dana','Jenis','Kategori','Keterangan','Nominal'],...kasRows().map(r=>[r.tanggal,r.dana,r.jenis,r.kategori,r.ket,r.nominal])]);
   if(v==='kegiatan')return csv([['Tanggal','Waktu','Kegiatan','Jenis','Lokasi','PJ','Anggaran','Status','Catatan / notulensi'],...sorted('kegiatan',(a,b)=>(a.tanggal||'').localeCompare(b.tanggal||'')).map(k=>[k.tanggal,k.waktu,k.nama,k.jenis,lokText(k),k.pj,k.anggaran,k.status,k.catatan])]);
   if(v==='ronda')return csv([['Hari','Koordinator','Anggota','Jam'],...HARI_URUT.map(i=>{const r=data.ronda.get(HARI[i].toLowerCase())||{};return[HARI[i],r.koordinator,lines(r.anggota).join('; '),r.jam]}),[],['Tanggal','Petugas hadir','Kejadian'],...sorted('laporan',(a,b)=>(a.tanggal||'').localeCompare(b.tanggal||'')).map(l=>[l.tanggal,lines(l.hadir).join('; '),l.kejadian])]);
@@ -811,7 +815,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('submit',e=>{if(e.target.id==='fF'){e.preventDefault();saveForm()}});
 $('setF').onsubmit=async e=>{e.preventDefault();
   if(!db){toast('Penyimpanan belum tersambung.');return}
-  const v={nama:$('sNama').value.trim()||DEF.nama,iuran:num($('sIuran').value),iuranSosial:num($('sIurS').value),saldoAwalSosial:num($('sSaldoS').value),jimpitan:num($('sJimp').value),saldoAwal:num($('sSaldo').value),katIn:$('sKatIn').value||DEF.katIn,katOut:$('sKatOut').value||DEF.katOut};
+  const v={nama:$('sNama').value.trim()||DEF.nama,iuran:num($('sIuran').value),iuranKonsumsi:num($('sIurK').value),iuranSosial:num($('sIurS').value),saldoAwalSosial:num($('sSaldoS').value),jimpitan:num($('sJimp').value),saldoAwal:num($('sSaldo').value),katIn:$('sKatIn').value||DEF.katIn,katOut:$('sKatOut').value||DEF.katOut};
   const ref=db.doc('config/main');
   try{await write(ref.path,()=>ref.set(v));cfg={...DEF,...v};document.activeElement.blur();renderAll();toast('Pengaturan tersimpan.')}catch{}
 };
