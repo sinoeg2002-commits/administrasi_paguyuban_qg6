@@ -201,13 +201,15 @@ export default async (req: Request, context: Context) => {
     // ---- data ----
     if (r0 === "data" && method === "GET") {
       if (isStaff(user)) return json({ docs: await store.list(true) });
-      // Residents: no private warga data, only which houses exist (blok + occupied/empty) for the dues list.
+      // Residents: no private warga data, only the blok numbers of occupied houses for the dues list.
       const all = await store.list(true);
       const docs = all.flatMap((d) => {
         if (!PRIVATE_COLS.has(d.col)) return [d];
         if (d.col !== "warga") return [];
+        // Only occupied houses, and no occupancy field, so the public cannot see which houses are empty.
         const w = (d.data || {}) as Record<string, unknown>;
-        return [{ col: "rumah", id: d.id, data: { blok: w.blok ?? "", huni: w.huni ?? "" } }];
+        if (w.huni === "Kosong") return [];
+        return [{ col: "rumah", id: d.id, data: { blok: w.blok ?? "" } }];
       });
       return json({ docs });
     }
