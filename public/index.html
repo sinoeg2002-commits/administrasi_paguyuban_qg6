@@ -544,7 +544,9 @@ function renderKeg(){
   $('gMore').innerHTML=rest?`<button type="button" class="more" id="gAllBtn">${gAll?'Tampilkan 2 bulan saja':'Tampilkan semuanya'}</button>`:'';
   $('gPast').innerHTML=tbl(K.filter(k=>(k.tanggal||'')<TODAY),1);
 }
-const pengList=()=>sorted('pengurus',(a,b)=>(num(a.urut)||99)-(num(b.urut)||99)||String(a.jabatan).localeCompare(String(b.jabatan)));
+const JAB=['ketua','wakil ketua','sekretaris','wakil sekretaris','bendahara','wakil bendahara'];
+const jabRank=j=>{j=String(j||'').toLowerCase().replace(/\s+/g,' ').trim();const i=JAB.indexOf(j);if(i>=0)return i;const k=JAB.findIndex(x=>j.startsWith(x+' '));return k>=0?k+.5:99};
+const pengList=()=>sorted('pengurus',(a,b)=>jabRank(a.jabatan)-jabRank(b.jabatan)||(num(a.urut)||99)-(num(b.urut)||99)||String(a.jabatan).localeCompare(String(b.jabatan)));
 function renderPeng(){
   const P=pengList();
   $('pList').innerHTML=P.length?P.map(p=>`<div class="card"${isP()?` data-edit="pengurus" data-id="${esc(p.id)}" tabindex="0"`:''}><small>${esc(p.jabatan)}</small><b>${esc(bp(p.nama))}</b><span class="muted">${esc([p.blok,p.telp,p.periode].filter(Boolean).join(' · '))}</span></div>`).join(''):'<div class="card empty">Belum ada pengurus.</div>';
