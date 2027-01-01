@@ -119,6 +119,14 @@ const store = {
     await db.sql`INSERT INTO docs (col, id, data, updated_at) VALUES (${col}, ${id}, ${JSON.stringify(data)}::jsonb, NOW())
       ON CONFLICT (col, id) DO UPDATE SET data = EXCLUDED.data, updated_at = NOW()`;
   },
+  async get(col: string, id: string): Promise<Record<string, unknown> | null> {
+    if (useGoogle()) {
+      const docs = (await gas<{ docs: Doc[] }>("list", { exclude: [...COLS].filter((c) => c !== col) })).docs;
+      return (docs.find((d) => d.col === col && d.id === id)?.data as Record<string, unknown>) ?? null;
+    }
+    const r = await db.sql<{ data: Record<string, unknown> }>`SELECT data FROM docs WHERE col = ${col} AND id = ${id}`;
+    return r[0]?.data ?? null;
+  },
   async del(col: string, id: string) {
     if (useGoogle()) return void (await gas("del", { col, id }));
     await db.sql`DELETE FROM docs WHERE col = ${col} AND id = ${id}`;
@@ -229,6 +237,24 @@ export default async (req: Request, context: Context) => {
         await store.del(r1, r2);
         return json({ ok: true });
       }
+    }
+
+    // ---- one iuran tick: merged on the server so parallel ticks (same phone or two pengurus) never drop each other ----
+    if (r0 === "iuran" && r1 && method === "POST") {
+      if (!ID_RE.test(r1)) return err(400, "path");
+      if (!canWrite(user, "iuran")) return err(403, "Tidak punya akses untuk mengubah data ini.");
+      const b = (await req.json().catch(() => null)) as any;
+      const K = b?.K, bulan = b?.bulan, p = b?.p;
+      if (!["m", "k", "s"].includes(K) || !/^(0[1-9]|1[0-2])$/.test(String(bulan)) || !Number.isInteger(b?.tahun)) return err(400, "body");
+      if (p !== null && !(p && typeof p === "object" && typeof p.n === "number" && p.n >= 0 && /^\d{4}-\d{2}-\d{2}$/.test(String(p.tgl)))) return err(400, "body");
+      const cur = (await store.get("iuran", r1)) || {};
+      const mm = { ...((cur[K] as Record<string, unknown>) || {}) };
+      if (p) mm[bulan] = { n: p.n, tgl: p.tgl }; else delete mm[bulan];
+      const doc: Record<string, unknown> = { ...cur, warga: String(b.warga ?? cur.warga ?? ""), blok: String(b.blok ?? cur.blok ?? ""), tahun: b.tahun };
+      for (const k of ["m", "k", "s"]) doc[k] = (cur[k] as object) || {};
+      doc[K] = mm;
+      await store.put("iuran", r1, doc);
+      return json({ doc });
     }
 
     // ---- photos ----

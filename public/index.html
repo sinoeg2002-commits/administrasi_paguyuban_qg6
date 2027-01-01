@@ -313,12 +313,16 @@ const meP=api('/me').catch(()=>({user:null,needsSetup:false}));
 const snapCol=c=>{const docs=[...(cache[c]||new Map)].map(([id,d])=>({id,exists:true,data:()=>d,metadata:{fromCache:false}}));return{docs,size:docs.length,empty:!docs.length,metadata:{fromCache:false,hasPendingWrites:false},docChanges:()=>[]}};
 const snapDoc=(c,id)=>{const d=cache[c]?.get(id);return{id,exists:!!d,data:()=>d,metadata:{fromCache:false}}};
 const emit=()=>{for(const c in subs)subs[c].forEach(f=>f(snapCol(c)));for(const k in docSubs){const[c,id]=k.split('/');docSubs[k].forEach(f=>f(snapDoc(c,id)))}};
-const refresh=()=>loading||(loading=api('/data').then(j=>{for(const k in cache)cache[k]=new Map;for(const d of j.docs)(cache[d.col]=cache[d.col]||new Map).set(d.id,d.data);ready=true;emit()}).catch(e=>console.error(e)).finally(()=>{loading=null}));
+const pend=new Map;
+const refresh=()=>loading||(loading=api('/data').then(j=>{for(const k in cache)cache[k]=new Map;for(const d of j.docs)(cache[d.col]=cache[d.col]||new Map).set(d.id,d.data);for(const[k,d]of pend){const[c,id]=k.split('/');(cache[c]=cache[c]||new Map).set(id,d)}ready=true;emit()}).catch(e=>console.error(e)).finally(()=>{loading=null}));
 const rid=()=>Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>'abcdefghijklmnopqrstuvwxyz0123456789'[b%36]).join('');
 const path=(c,id)=>`/doc/${encodeURIComponent(c)}/${encodeURIComponent(id)}`;
 const docRef=(c,id)=>({id,path:c+'/'+id,
   async set(d){(cache[c]=cache[c]||new Map).set(id,d);emit();try{await api(path(c,id),{method:'PUT',body:JSON.stringify(d)})}catch(e){refresh();throw e}},
   async update(d){return this.set({...(cache[c]?.get(id)||{}),...d})},
+  local(d){(cache[c]=cache[c]||new Map).set(id,d);pend.set(c+'/'+id,d);emit()},
+  settle(d){pend.delete(c+'/'+id);if(d)(cache[c]=cache[c]||new Map).set(id,d);emit()},
+  async tick(b){return(await api(`/${encodeURIComponent(c)}/${encodeURIComponent(id)}`,{method:'POST',body:JSON.stringify(b)})).doc},
   async delete(){cache[c]?.delete(id);emit();try{await api(path(c,id),{method:'DELETE'})}catch(e){refresh();throw e}},
   async get(){await refresh();return snapDoc(c,id)},
   onSnapshot(n){const k=c+'/'+id;(docSubs[k]=docSubs[k]||[]).push(n);if(ready)setTimeout(()=>n(snapDoc(c,id)));return()=>{docSubs[k]=docSubs[k].filter(f=>f!==n)}}});
@@ -756,15 +760,19 @@ function openIur(wid,m,K='m'){
   $('iF').onsubmit=e=>{e.preventDefault();const n=num($('iN').value),t=$('iT').value||p.tgl;closeForm();payIur(wid,y,m,{n,tgl:t},K)};
   $('iDel').onclick=()=>{closeForm();payIur(wid,y,m,null,K)};
 }
-async function payIur(wid,y,m,p,K='m'){
+const iurN=new Map,iurSrv=new Map;
+function payIur(wid,y,m,p,K='m'){
   if(!db){toast('Penyimpanan belum tersambung.');return}
-  const ref=db.collection('iuran').doc(`${wid}_${y}`);
-  try{await write(ref.path,async()=>{
-    const cur=data.iuran.get(`${wid}_${y}`)||{},mm={...(cur[K]||{})};
-    if(p)mm[pad(m)]=p;else delete mm[pad(m)];
-    const d={warga:wid,blok:data.warga.get(wid)?.blok||cur.blok||'',tahun:y,m:cur.m||{},s:cur.s||{}};d[K]=mm;
-    data.iuran.set(`${wid}_${y}`,d);renderAll();
-    await ref.set(d)})}catch{}
+  const id=`${wid}_${y}`,ref=db.collection('iuran').doc(id),bl=pad(m);
+  const cur=data.iuran.get(id)||{},prev=(cur[K]||{})[bl];
+  const d={...cur,warga:wid,blok:data.warga.get(wid)?.blok||cur.blok||'',tahun:y};
+  for(const k of IK)d[k]={...(cur[k]||{})};
+  if(p)d[K][bl]=p;else delete d[K][bl];
+  ref.local(d);iurN.set(id,(iurN.get(id)||0)+1);
+  write(ref.path,async()=>{iurSrv.set(id,await ref.tick({warga:wid,blok:d.blok,tahun:y,K,bulan:bl,p:p||null}))})
+    .catch(()=>{const c=data.iuran.get(id)||d,mm={...(c[K]||{})};if(prev)mm[bl]=prev;else delete mm[bl];ref.local({...c,[K]:mm});
+      toast(`${IJ[K].nama} ${data.warga.get(wid)?.blok||''} ${BLNF[m-1]} gagal tersimpan, centangnya dikembalikan. Periksa sinyal lalu tekan lagi.`)})
+    .finally(()=>{const n=iurN.get(id)-1;if(n>0){iurN.set(id,n);return}iurN.delete(id);const v=iurSrv.get(id);iurSrv.delete(id);ref.settle(v)});
 }
 
 /* ---------- CSV ---------- */
