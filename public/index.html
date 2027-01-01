@@ -541,7 +541,7 @@ function renderKeg(){
   const lim=`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`,S=U.filter(k=>k.tanggal<=lim),rest=U.length-S.length;
   $('gUpH').textContent=gAll?'Akan datang (semua)':'Akan datang (2 bulan ke depan)';
   $('gUp').innerHTML=gAll||S.length?tbl(gAll?U:S):'<div class="card empty">Tidak ada kegiatan dalam 2 bulan ke depan.</div>';
-  $('gMore').innerHTML=rest?`<button type="button" class="more" id="gAllBtn">${gAll?'Tampilkan 2 bulan saja':`Tampilkan semuanya (${rest} kegiatan lagi)`}</button>`:'';
+  $('gMore').innerHTML=rest?`<button type="button" class="more" id="gAllBtn">${gAll?'Tampilkan 2 bulan saja':'Tampilkan semuanya'}</button>`:'';
   $('gPast').innerHTML=tbl(K.filter(k=>(k.tanggal||'')<TODAY),1);
 }
 const pengList=()=>sorted('pengurus',(a,b)=>(num(a.urut)||99)-(num(b.urut)||99)||String(a.jabatan).localeCompare(String(b.jabatan)));
