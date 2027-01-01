@@ -702,7 +702,7 @@ async function saveForm(){
   try{await write(ref.path,()=>ref.set(v));stale.forEach(dropAsset);toast('Tersimpan.')}catch{}
 }
 async function delForm(btn){
-  if(btn.dataset.sure!=='1'){btn.dataset.sure='1';btn.textContent='Yakin hapus?';return}
+  if(btn.dataset.sure!=='1'){btn.dataset.sure='1';const w=open.col==='warga'&&data.warga.get(open.id);btn.textContent=w?`Hapus seluruh data rumah ${w.blok||''} (termasuk foto)? Tekan lagi untuk hapus`:'Yakin hapus?';if(w)toast('Untuk mengosongkan rumah, jangan dihapus: pilih Hunian "Kosong" lalu Simpan.');return}
   const {col,id}=open,ref=db.collection(col).doc(id),prev=data[col].get(id)||{},fotos=[...(open.up||[]),...S[col].fields.filter(f=>f.t==='foto').map(f=>prev[f.k])];closeForm(true);
   try{await write(ref.path,()=>ref.delete());fotos.forEach(dropAsset);toast('Dihapus.')}catch{}
 }
