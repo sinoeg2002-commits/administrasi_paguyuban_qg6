@@ -200,7 +200,16 @@ export default async (req: Request, context: Context) => {
 
     // ---- data ----
     if (r0 === "data" && method === "GET") {
-      return json({ docs: await store.list(isStaff(user)) });
+      if (isStaff(user)) return json({ docs: await store.list(true) });
+      // Residents: no private warga data, only which houses exist (blok + occupied/empty) for the dues list.
+      const all = await store.list(true);
+      const docs = all.flatMap((d) => {
+        if (!PRIVATE_COLS.has(d.col)) return [d];
+        if (d.col !== "warga") return [];
+        const w = (d.data || {}) as Record<string, unknown>;
+        return [{ col: "rumah", id: d.id, data: { blok: w.blok ?? "", huni: w.huni ?? "" } }];
+      });
+      return json({ docs });
     }
     if (r0 === "doc" && r1 && r2) {
       if (!COLS.has(r1) || !ID_RE.test(r2)) return err(400, "path");
