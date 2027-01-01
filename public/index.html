@@ -94,7 +94,13 @@ body.ro [data-r=p],body:not(.adm) [data-r=a]{display:none!important}
 section[data-v=dashboard] .grid2{margin-top:16px}
 .rinci{margin-top:16px}.rinci>summary{list-style:none;cursor:pointer;min-height:52px;display:flex;align-items:center;justify-content:center;gap:8px;border:2px solid var(--ink);border-radius:12px;font-weight:700;font-size:17px}
 .rinci>summary::-webkit-details-marker{display:none}.rinci>summary::after{content:"▾"}.rinci[open]>summary::after{content:"▴"}.rinci[open]>summary{margin-bottom:16px}
-.lunas{color:var(--teal);font-weight:700}.implist{list-style:none;padding:0;margin:10px 0;max-height:40vh;overflow:auto;font-size:15px}.implist li{padding:6px 0;border-bottom:1px solid var(--line)}.implist .no{color:var(--claret)}.combo{position:relative}.combo::after{content:'▾';position:absolute;right:14px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--mute);font-size:18px}.combo input{padding-right:36px}.cbl{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:50;max-height:260px;overflow-y:auto;background:var(--card);border:2px solid var(--teal);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.18)}.cbo{padding:13px 14px;font-size:17px;border-bottom:1px solid var(--line);cursor:pointer}.cbo:last-child{border-bottom:0}.cbo:hover{background:var(--soft)}.cbn{padding:12px 14px;color:var(--mute);font-size:15px}.more{display:block;width:100%;margin:10px 0 0;padding:14px;border:2px solid var(--teal);border-radius:12px;background:var(--card);color:var(--teal);font-size:17px;font-weight:700;cursor:pointer}
+.lunas{color:var(--teal);font-weight:700}
+/* freeze panes tabel iuran: baris bulan dan kolom rumah tetap terlihat */
+section[data-v="iuran"] .scroll{max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain;border-radius:12px}
+.iur thead th{position:sticky;top:0;z-index:2;background:var(--soft)}
+.iur thead th:first-child{left:0;z-index:3}
+section table.thn{overflow:visible}section .thn thead th{position:sticky;top:0;z-index:2}
+.stack0 thead th{position:sticky;top:0;z-index:2}.implist{list-style:none;padding:0;margin:10px 0;max-height:40vh;overflow:auto;font-size:15px}.implist li{padding:6px 0;border-bottom:1px solid var(--line)}.implist .no{color:var(--claret)}.combo{position:relative}.combo::after{content:'▾';position:absolute;right:14px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--mute);font-size:18px}.combo input{padding-right:36px}.cbl{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:50;max-height:260px;overflow-y:auto;background:var(--card);border:2px solid var(--teal);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.18)}.cbo{padding:13px 14px;font-size:17px;border-bottom:1px solid var(--line);cursor:pointer}.cbo:last-child{border-bottom:0}.cbo:hover{background:var(--soft)}.cbn{padding:12px 14px;color:var(--mute);font-size:15px}.more{display:block;width:100%;margin:10px 0 0;padding:14px;border:2px solid var(--teal);border-radius:12px;background:var(--card);color:var(--teal);font-size:17px;font-weight:700;cursor:pointer}
 .seg{display:flex;gap:0;margin:0 0 12px;border:2px solid var(--teal);border-radius:12px;overflow:hidden}.seg button{flex:1;padding:12px;border:0;background:var(--card);color:var(--teal);font-size:17px;font-weight:700;cursor:pointer}.seg button.on{background:var(--teal);color:#fff}
 table.thn{width:100%;border-collapse:collapse;table-layout:fixed;background:var(--card);border-radius:12px;overflow:hidden}.thn th,.thn td{padding:8px 0;text-align:center;border-bottom:1px solid var(--line);font-size:12px}.thn th:first-child,.thn td:first-child{width:50px;text-align:left;padding-left:8px;font-size:14px}.thn th{background:var(--soft);color:var(--mute);font-weight:600;font-size:11px}
 .c{font-weight:800;font-size:15px;font-style:normal}.c.ok{color:var(--teal)}.c.half{color:#c07a00}.c.no{color:var(--claret)}.c.nanti{color:var(--mute)}
@@ -356,7 +362,7 @@ const katOut=()=>cfg.katOut.split(',').map(s=>s.trim()).filter(Boolean);
 const S={
   warga:{name:'warga',fields:[
     {k:'blok',l:'Blok / no. rumah',req:1,ph:'mis. A-12'},
-    {k:'nama',l:'Nama kepala keluarga',req:1},
+    {k:'nama',l:'Nama kepala keluarga (kosongkan kalau rumah kosong)',req:v=>v.huni!=='Kosong'},
     {k:'sapaan',l:'Sapaan',t:'select',o:()=>['Bp.','Ibu','Tanpa sapaan']},
     {k:'telp',l:'No. HP / WA',t:'tel'},
     {k:'jiwa',l:'Jumlah anggota keluarga',t:'number'},
@@ -682,7 +688,7 @@ async function saveMalam(v){
 async function saveForm(){
   if(open.col==='malam')return saveMalam(formVals());
   const {col,id}=open,v=formVals();
-  const miss=S[col].fields.find(f=>f.req&&(v[f.k]===''||v[f.k]==null));
+  const miss=S[col].fields.find(f=>f.req&&(typeof f.req!=='function'||f.req(v))&&(v[f.k]===''||v[f.k]==null));
   if(miss){toast(`${miss.l} wajib diisi.`);$('f_'+miss.k).focus();return}
   if(!db){toast('Penyimpanan belum tersambung.');return}
   const nid=id||(S[col].idf?S[col].idf(v):undefined);
