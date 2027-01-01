@@ -13,7 +13,7 @@ const COOKIE = "qg6s";
 const SESSION_DAYS = 30;
 const COLS = new Set(["config", "warga", "iuran", "kas", "kegiatan", "pengurus", "ronda", "laporan", "jimpitan"]);
 const PRIVATE_COLS = new Set(["warga"]); // never sent to warga (public)
-const ADMIN_COLS = new Set(["config", "pengurus"]); // only admin may write
+const ADMIN_COLS = new Set(["config", "pengurus", "kas"]); // only admin may write
 const ID_RE = /^[A-Za-z0-9_.~:@+-]{1,200}$/;
 const USER_RE = /^[a-z0-9._-]{3,40}$/;
 
