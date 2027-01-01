@@ -69,7 +69,7 @@ ul.list li>span:first-child{flex:1 1 auto}ul.list li>b{flex:none}
 .date{flex:none;width:52px;text-align:center;background:var(--soft);border-radius:8px;padding:4px 0;line-height:1.1}
 .date b{display:block;font-size:20px}.date small{font-size:13px}
 .iur{border-collapse:separate;border-spacing:0;overflow:visible}
-.iur td:first-child,.iur th:first-child{box-shadow:2px 0 0 var(--line);min-width:110px}
+.iur td:first-child,.iur th:first-child{box-shadow:2px 0 0 var(--line);width:68px;min-width:68px;max-width:68px;white-space:normal}.iur td:first-child b{display:block;font-size:16px}.iur .nm{display:block;font-size:12px;line-height:1.25;color:var(--mute);overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.iur td:first-child .tag{display:inline-block;font-size:11px;padding:1px 6px;margin-top:2px}
 .iur td,.iur th{padding:6px;text-align:center;white-space:nowrap}
 .iur td:first-child,.iur th:first-child{text-align:left;position:sticky;left:0;background:var(--card);z-index:1}
 .iur th:first-child{background:var(--soft)}
@@ -514,7 +514,7 @@ function renderIuran(){
   const rows=W.map(w=>{const sm={m:0,k:0,s:0};const cells=BLN.map((b,i)=>`<td><div class="dual">${IK.map(k=>{if(!iurNeed(y,i+1).includes(k))return'<span class="cell cx">–</span>';const p=iurPay(w.id,y,i+1,k);if(p){tot[k][i]+=num(p.n);sm[k]+=num(p.n)}
       const late=isP()&&!p&&w.huni!=='Kosong'&&(y<CY||(y===CY&&i+1<=CM));
       return`<button class="cell c${k}${p?' ok':''}${late?' late':''}" data-iw="${esc(w.id)}" data-im="${i+1}" data-ik="${k}"${isP()?'':' disabled'} aria-label="${esc(w.blok)} ${BLNF[i]} ${IJ[k].nama} ${p?'lunas':'belum'}" title="${IJ[k].nama}">${p?'✓':IJ[k].h}</button>`}).join('')}</div></td>`).join('');
-    return`<tr><td><b>${esc(w.blok)}</b> <span class="muted">${esc(bp(w.nama))}</span>${w.huni==='Kosong'?' <span class="tag">Kosong</span>':''}</td>${cells}<td class="n">K ${esc(rp(sm.m))}<br>Ko ${esc(rp(sm.k))}<br>S ${esc(rp(sm.s))}</td></tr>`}).join('');
+    return`<tr><td><b>${esc(w.blok)}</b><small class="nm">${esc(bp(w.nama))}</small>${w.huni==='Kosong'?'<small class="tag">Kosong</small>':''}</td>${cells}<td class="n">K ${esc(rp(sm.m))}<br>Ko ${esc(rp(sm.k))}<br>S ${esc(rp(sm.s))}</td></tr>`}).join('');
   const sum=a=>a.reduce((x,y)=>x+y,0);
   $('iGrid').innerHTML=`<table class="iur"><thead><tr><th>Rumah</th>${BLN.map(b=>`<th>${b}</th>`).join('')}<th class="n">Total</th></tr></thead><tbody>${rows}<tr><td><b>Total</b></td>${BLN.map((b,i)=>`<td class="muted" style="font-size:13px">${tot.m[i]||tot.k[i]||tot.s[i]?`K ${rb(tot.m[i])}<br>Ko ${rb(tot.k[i])}<br>S ${rb(tot.s[i])}`:''}</td>`).join('')}<td class="n"><b>K ${esc(rp(sum(tot.m)))}<br>Ko ${esc(rp(sum(tot.k)))}<br>S ${esc(rp(sum(tot.s)))}</b></td></tr></tbody></table>`;
 }
