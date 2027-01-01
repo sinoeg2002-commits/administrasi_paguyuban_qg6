@@ -209,7 +209,7 @@ export default async (req: Request, context: Context) => {
         // Only occupied houses, and no occupancy field, so the public cannot see which houses are empty.
         const w = (d.data || {}) as Record<string, unknown>;
         if (w.huni === "Kosong") return [];
-        return [{ col: "rumah", id: d.id, data: { blok: w.blok ?? "" } }];
+        return [{ col: "rumah", id: d.id, data: { blok: w.blok ?? "", ...(w.sapaan && w.sapaan !== "Bp." ? { sapaan: w.sapaan } : {}) } }];
       });
       return json({ docs });
     }

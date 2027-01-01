@@ -94,7 +94,7 @@ body.ro [data-r=p],body:not(.adm) [data-r=a]{display:none!important}
 section[data-v=dashboard] .grid2{margin-top:16px}
 .rinci{margin-top:16px}.rinci>summary{list-style:none;cursor:pointer;min-height:52px;display:flex;align-items:center;justify-content:center;gap:8px;border:2px solid var(--ink);border-radius:12px;font-weight:700;font-size:17px}
 .rinci>summary::-webkit-details-marker{display:none}.rinci>summary::after{content:"▾"}.rinci[open]>summary::after{content:"▴"}.rinci[open]>summary{margin-bottom:16px}
-.lunas{color:var(--teal);font-weight:700}.combo{position:relative}.combo::after{content:'▾';position:absolute;right:14px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--mute);font-size:18px}.combo input{padding-right:36px}.cbl{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:50;max-height:260px;overflow-y:auto;background:var(--card);border:2px solid var(--teal);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.18)}.cbo{padding:13px 14px;font-size:17px;border-bottom:1px solid var(--line);cursor:pointer}.cbo:last-child{border-bottom:0}.cbo:hover{background:var(--soft)}.cbn{padding:12px 14px;color:var(--mute);font-size:15px}.more{display:block;width:100%;margin:10px 0 0;padding:14px;border:2px solid var(--teal);border-radius:12px;background:var(--card);color:var(--teal);font-size:17px;font-weight:700;cursor:pointer}
+.lunas{color:var(--teal);font-weight:700}.implist{list-style:none;padding:0;margin:10px 0;max-height:40vh;overflow:auto;font-size:15px}.implist li{padding:6px 0;border-bottom:1px solid var(--line)}.implist .no{color:var(--claret)}.combo{position:relative}.combo::after{content:'▾';position:absolute;right:14px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--mute);font-size:18px}.combo input{padding-right:36px}.cbl{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:50;max-height:260px;overflow-y:auto;background:var(--card);border:2px solid var(--teal);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.18)}.cbo{padding:13px 14px;font-size:17px;border-bottom:1px solid var(--line);cursor:pointer}.cbo:last-child{border-bottom:0}.cbo:hover{background:var(--soft)}.cbn{padding:12px 14px;color:var(--mute);font-size:15px}.more{display:block;width:100%;margin:10px 0 0;padding:14px;border:2px solid var(--teal);border-radius:12px;background:var(--card);color:var(--teal);font-size:17px;font-weight:700;cursor:pointer}
 .seg{display:flex;gap:0;margin:0 0 12px;border:2px solid var(--teal);border-radius:12px;overflow:hidden}.seg button{flex:1;padding:12px;border:0;background:var(--card);color:var(--teal);font-size:17px;font-weight:700;cursor:pointer}.seg button.on{background:var(--teal);color:#fff}
 table.thn{width:100%;border-collapse:collapse;table-layout:fixed;background:var(--card);border-radius:12px;overflow:hidden}.thn th,.thn td{padding:8px 0;text-align:center;border-bottom:1px solid var(--line);font-size:12px}.thn th:first-child,.thn td:first-child{width:50px;text-align:left;padding-left:8px;font-size:14px}.thn th{background:var(--soft);color:var(--mute);font-weight:600;font-size:11px}
 .c{font-weight:800;font-size:15px;font-style:normal}.c.ok{color:var(--teal)}.c.half{color:#c07a00}.c.no{color:var(--claret)}.c.nanti{color:var(--mute)}
@@ -190,7 +190,7 @@ table.thn{width:100%;border-collapse:collapse;table-layout:fixed;background:var(
 </section>
 
 <section data-v="warga">
-  <div class="bar"><h2>Database warga</h2><input id="wQ" type="search" placeholder="Cari nama atau blok"><button class="pri" data-add="warga" data-r="p">+ Tambah warga</button></div>
+  <div class="bar"><h2>Database warga</h2><input id="wQ" type="search" placeholder="Cari nama atau blok"><button class="pri" data-add="warga" data-r="p">+ Tambah warga</button><button type="button" id="wImpor" data-r="p">Impor daftar warga</button></div>
   <p class="muted" id="wSum"></p>
   <div id="wList"></div>
 </section>
@@ -357,6 +357,7 @@ const S={
   warga:{name:'warga',fields:[
     {k:'blok',l:'Blok / no. rumah',req:1,ph:'mis. A-12'},
     {k:'nama',l:'Nama kepala keluarga',req:1},
+    {k:'sapaan',l:'Sapaan',t:'select',o:()=>['Bp.','Ibu','Tanpa sapaan']},
     {k:'telp',l:'No. HP / WA',t:'tel'},
     {k:'jiwa',l:'Jumlah anggota keluarga',t:'number'},
     {k:'status',l:'Status rumah',t:'select',o:()=>['Pemilik','Kontrak / sewa']},
@@ -651,7 +652,10 @@ document.addEventListener('focusout',e=>{if(e.target.dataset&&e.target.dataset.d
 document.addEventListener('pointerdown',e=>{const o=e.target.closest('.cbo');if(!o)return;e.preventDefault();const inp=o.closest('.combo').querySelector('input');inp.value=o.dataset.v;inp.dispatchEvent(new Event('change',{bubbles:true}));cbHide(inp);inp.blur()});
 const lokText=k=>k.lokasi==='Tuan rumah'?(k.tuanRumah?'Rumah '+bp(k.tuanRumah):'Rumah tuan rumah'):k.lokasi==='Lainnya'?(k.lokasiLain||'Lainnya'):(k.lokasi||'');
 const lokDL=()=>`<datalist id="lokdl">${['Fasum','Pos ronda',...wargaList().map(w=>`Rumah ${bp(w.nama)} (${w.blok})`)].map(x=>`<option value="${esc(x)}">`).join('')}</datalist>`;
-const bp=x=>{x=String(x??'').trim();return!x||/^(bp|bpk|bapak|pak|ibu|bu|sdr|sdri|regu|rumah)\b/i.test(x)?x:'Bp. '+x};
+// Sapaan di depan nama warga: ikut pilihan "Sapaan" di data warga (bawaan Bp.)
+function sapOf(x){for(const[,w]of data.warga){if(w.nama===x||wLab(w)===x)return w.sapaan}
+  const b=(x.match(/\(([^)]+)\)$/)||[])[1];if(b)for(const[,r]of data.rumah||[])if(r.blok===b)return r.sapaan}
+const bp=x=>{x=String(x??'').trim();if(!x||/^(bp|bpk|bapak|pak|ibu|bu|sdr|sdri|regu|rumah|pt)\b/i.test(x))return x;const sp=sapOf(x);return sp==='Tanpa sapaan'?x:(sp||'Bp.')+' '+x};
 const wLab=w=>`${w.nama} (${w.blok})`;
 const chip=n=>`<span class="chip" data-n="${esc(n)}">${esc(n)}<button type="button" class="cx" aria-label="Hapus ${esc(n)}">×</button></span>`;
 const pickVal=e=>[...e.querySelectorAll('.plist input:checked')].map(i=>i.value).concat([...e.querySelectorAll('.chip')].map(c=>c.dataset.n)).join('\n');
@@ -695,6 +699,20 @@ async function delForm(btn){
   const {col,id}=open,ref=db.collection(col).doc(id),prev=data[col].get(id)||{},fotos=[...(open.up||[]),...S[col].fields.filter(f=>f.t==='foto').map(f=>prev[f.k])];closeForm(true);
   try{await write(ref.path,()=>ref.delete());fotos.forEach(dropAsset);toast('Dihapus.')}catch{}
 }
+
+/* impor daftar warga: tempel baris "K1 Bp. Nama"; hanya blok yang belum ada yang ditambahkan */
+function imporParse(t){return t.split(/\n/).map(l=>l.trim()).filter(Boolean).map(l=>{const m=l.match(/^([A-Za-z]{1,3}\s?\d+[A-Za-z]?)\s*[-:.]?\s+(.+)$/);if(!m)return{raw:l,bad:1};
+  let blok=m[1].replace(/\s/g,'').toUpperCase(),nama=m[2].trim(),sapaan='Tanpa sapaan';const b=nama.match(/^(bp|bpk|bapak|pak)\.?\s+/i);if(b){nama=nama.slice(b[0].length).trim();sapaan='Bp.'}else{const i=nama.match(/^(ibu|bu)\.?\s+/i);if(i){nama=nama.slice(i[0].length).trim();sapaan='Ibu'}}
+  const ada=wargaList().find(w=>String(w.blok).toUpperCase()===blok);return{blok,nama,sapaan,ada}})}
+function imporRender(){const R=imporParse($('impT').value),baru=R.filter(r=>!r.bad&&!r.ada);
+  $('impP').innerHTML=R.length?`<ul class="implist">${R.map(r=>r.bad?`<li class="no">Tidak terbaca: ${esc(r.raw)}</li>`:r.ada?`<li class="muted">${esc(r.blok)} sudah ada (${esc(r.ada.nama)}), tidak diubah</li>`:`<li><b>${esc(r.blok)}</b> ${esc(r.sapaan==='Tanpa sapaan'?r.nama:r.sapaan+' '+r.nama)} <span class="tag in">baru</span></li>`).join('')}</ul>`:'';
+  $('impS').disabled=!baru.length;$('impS').textContent=baru.length?`Simpan ${baru.length} warga baru`:'Tidak ada warga baru';return baru}
+document.addEventListener('click',e=>{if(e.target.id!=='wImpor')return;open={col:'_impor'};
+  $('dlg').innerHTML=`<h2>Impor daftar warga</h2><p class="muted">Tempel daftar, satu rumah per baris, contoh: <b>A1 Bp. Budi</b>. Tulis "Bp." kalau ingin disapa Bapak. Blok yang sudah ada tidak diubah.</p><textarea id="impT" rows="8" placeholder="A1 Bp. Budi&#10;A2 Ani"></textarea><div id="impP"></div><div class="acts"><span class="sp"></span><button type="button" id="fCancel">Batal</button><button class="pri" type="button" id="impS" disabled>Simpan</button></div>`;
+  $('ov').classList.add('on');$('impT').oninput=imporRender;$('impT').focus();
+  $('impS').onclick=async()=>{const baru=imporRender();if(!baru.length||!db)return;$('impS').disabled=true;const ts=new Date().toISOString();let n=0;
+    for(const r of baru){const ref=db.collection('warga').doc();try{await write(ref.path,()=>ref.set({blok:r.blok,nama:r.nama,sapaan:r.sapaan,huni:'Dihuni',dibuat:ts,diubah:ts}));n++}catch{}}
+    closeForm(true);toast(`${n} warga baru tersimpan.`)}});
 
 /* iuran cell dialog */
 function openIur(wid,m,K='m'){
