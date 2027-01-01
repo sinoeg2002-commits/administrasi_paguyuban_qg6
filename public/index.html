@@ -503,6 +503,11 @@ function renderIuranWarga(){
   $('iInfo').innerHTML=H.length?`<b style="font-size:18px">${lun} dari ${H.length} rumah</b> sudah lunas bulan ${BLNF[m-1]} ${y}.${N.includes('k')?` Iuran per bulan ${esc(rp(N.reduce((t,k)=>t+num(IJ[k].nom()),0)))}: kas ${esc(rp(IJ.m.nom()))}, konsumsi ${esc(rp(IJ.k.nom()))}, sosial ${esc(rp(IJ.s.nom()))}.`:''}`:'';
   $('iGrid').innerHTML=H.length?`<table class="stack0 iw3"><thead><tr><th>Rumah</th><th>Kas</th><th>Konsumsi</th><th>Sosial</th></tr></thead><tbody>${H.map(w=>`<tr><td><b>${esc(w.blok)}</b></td><td>${ok(w.id,'m')}</td><td>${ok(w.id,'k')}</td><td>${ok(w.id,'s')}</td></tr>`).join('')}</tbody></table>`:'<div class="card empty">Belum ada data rumah.</div>';
 }
+// Tabel iuran pengurus langsung menampilkan bulan berjalan di sebelah kolom rumah (sekali per tahun yang dibuka; tidak melompat saat kotak ditekan)
+let iFokus='';
+function iurFokus(){requestAnimationFrame(()=>{const y=+$('iY').value||CY,sc=$('iGrid').closest('.scroll'),t=$('iGrid').querySelector('table.iur');
+  if(!sc||!t||!sc.clientWidth||iFokus===String(y))return;iFokus=String(y);
+  const m=y===CY?CM:y<CY?12:1,th=t.tHead.rows[0].cells[m],fc=t.tHead.rows[0].cells[0];sc.scrollLeft=Math.max(0,th.offsetLeft-fc.offsetWidth)})}
 function renderIuran(){
   $('iM').style.display=isP()||iMode==='tahun'?'none':'';$('iMode').style.display=isP()?'none':'';
   if(!isP())return renderIuranWarga();
@@ -517,6 +522,7 @@ function renderIuran(){
     return`<tr><td><b>${esc(w.blok)}</b><small class="nm">${esc(bp(w.nama))}</small>${w.huni==='Kosong'?'<small class="tag">Kosong</small>':''}</td>${cells}<td class="n">K ${esc(rp(sm.m))}<br>Ko ${esc(rp(sm.k))}<br>S ${esc(rp(sm.s))}</td></tr>`}).join('');
   const sum=a=>a.reduce((x,y)=>x+y,0);
   $('iGrid').innerHTML=`<table class="iur"><thead><tr><th>Rumah</th>${BLN.map(b=>`<th>${b}</th>`).join('')}<th class="n">Total</th></tr></thead><tbody>${rows}<tr><td><b>Total</b></td>${BLN.map((b,i)=>`<td class="muted" style="font-size:13px">${tot.m[i]||tot.k[i]||tot.s[i]?`K ${rb(tot.m[i])}<br>Ko ${rb(tot.k[i])}<br>S ${rb(tot.s[i])}`:''}</td>`).join('')}<td class="n"><b>K ${esc(rp(sum(tot.m)))}<br>Ko ${esc(rp(sum(tot.k)))}<br>S ${esc(rp(sum(tot.s)))}</b></td></tr></tbody></table>`;
+  iurFokus();
 }
 
 function kasRows(){const y=$('kY').value,m=$('kM').value,d=$('kD').value;return ledger().filter(r=>{const t=r.tanggal||'';return(!d||r.dana===d)&&(!y||t.startsWith(y))&&(!m||t.slice(5,7)===m)})}
@@ -735,7 +741,7 @@ const VIEWS=['dashboard','warga','iuran','kas','ronda','jimpitan','kegiatan','pe
 function route(){let v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'dashboard';if(v==='jimpitan')v='ronda';
   if((v==='warga'&&!isP())||((v==='pengaturan'||v==='kas')&&!isP()))v='dashboard';
   document.querySelectorAll('section[data-v]').forEach(s=>s.classList.toggle('on',s.dataset.v===v));
-  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v))}
+  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));if(v==='iuran')iurFokus()}
 addEventListener('hashchange',route);
 
 $('today').textContent=`${now.getDate()} ${BLNF[CM-1]} ${CY}`;
