@@ -83,6 +83,8 @@ ul.list li>span:first-child{flex:1 1 auto}ul.list li>b{flex:none}
 .peng b{display:block;font-size:19px;margin:2px 0}
 body.ro [data-r=p],body:not(.adm) [data-r=a]{display:none!important}
 .peng .card.now{border:3px solid var(--claret)}
+.bar h3{margin:0;flex:1 1 200px;font-size:20px}
+.malam{display:grid;gap:6px;border-left:6px solid var(--teal)}.malam small{color:var(--mute)}.malam b{font-size:20px}.malam .ok{color:var(--teal);font-weight:700}.malam .no{color:var(--claret);font-weight:700}
 .jcal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.jcal div{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:4px;font-size:13px;min-height:48px}.jcal div b{display:block;color:var(--teal);font-size:13px}.jcal .x{background:transparent;border:0}
 #note{display:none;background:var(--claret);color:#fff;padding:10px 16px;font-size:15px}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;display:none;z-index:50;max-width:90vw}
@@ -122,7 +124,7 @@ body.ro [data-r=p],body:not(.adm) [data-r=a]{display:none!important}
   <div class="wrap">
     <div class="top"><b id="pname">Paguyuban Queen Garden 6</b><span><span id="today"></span> · <span id="role">Memuat akses…</span> <button id="authBtn" class="hbtn" type="button">Masuk</button></span></div>
     <nav id="nav">
-      <a href="#dashboard" title="Dashboard"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg><span>Dashboard</span></a><a href="#warga" data-r="p" title="Warga"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Warga</span></a><a href="#iuran" title="Iuran"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/><path d="m8.5 15 2.5 2.5 4.5-4.5"/></svg><span>Iuran</span></a><a href="#kas" title="Kas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3"/><path d="M3 7h16a2 2 0 0 1 2 2v3h-5a2 2 0 0 0 0 4h5"/></svg><span>Kas</span></a><a href="#ronda" title="Ronda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>Ronda</span></a><a href="#jimpitan" title="Jimpitan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.5 12a2 2 0 0 1-2 1.8h-7a2 2 0 0 1-2-1.8z"/><path d="M8 8V6a4 4 0 0 1 8 0v2"/><circle cx="12" cy="14" r="2"/></svg><span>Jimpitan</span></a><a href="#kegiatan" title="Kegiatan"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/><path d="M8 13h2M14 13h2M8 17h2M14 17h2"/></svg><span>Kegiatan</span></a><a href="#pengurus" title="Pengurus"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="14" rx="2"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><circle cx="9" cy="13" r="2"/><path d="M6 17.5a3 3 0 0 1 6 0M15 12h4M15 15.5h3"/></svg><span>Pengurus</span></a><a href="#pengaturan" data-r="a" title="Pengaturan"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Pengaturan</span></a>
+      <a href="#dashboard" title="Dashboard"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg><span>Dashboard</span></a><a href="#warga" data-r="p" title="Warga"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Warga</span></a><a href="#iuran" title="Iuran"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/><path d="m8.5 15 2.5 2.5 4.5-4.5"/></svg><span>Iuran</span></a><a href="#kas" title="Kas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3"/><path d="M3 7h16a2 2 0 0 1 2 2v3h-5a2 2 0 0 0 0 4h5"/></svg><span>Kas</span></a><a href="#ronda" title="Ronda & jimpitan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>Ronda</span></a><a href="#kegiatan" title="Kegiatan"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/><path d="M8 13h2M14 13h2M8 17h2M14 17h2"/></svg><span>Kegiatan</span></a><a href="#pengurus" title="Pengurus"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="14" rx="2"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><circle cx="9" cy="13" r="2"/><path d="M6 17.5a3 3 0 0 1 6 0M15 12h4M15 15.5h3"/></svg><span>Pengurus</span></a><a href="#pengaturan" data-r="a" title="Pengaturan"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Pengaturan</span></a>
     </nav>
   </div>
 </header>
@@ -184,15 +186,14 @@ body.ro [data-r=p],body:not(.adm) [data-r=a]{display:none!important}
 </section>
 
 <section data-v="ronda">
-  <div class="bar"><h2>Jadwal ronda harian</h2><button class="dl">Unduh CSV</button><button class="pri" data-add="ronda" data-r="p">+ Atur regu</button></div>
+  <div class="bar"><h2>Ronda &amp; jimpitan</h2><button id="rMasuk" type="button">Masuk petugas ronda</button><button class="pri" id="rIsi" type="button">+ Isi laporan &amp; jimpitan</button></div>
+  <div class="card malam" id="rMalam"></div>
+
+  <div class="bar" style="margin-top:28px"><h3>Jadwal regu</h3><button class="dl" data-csv="ronda">Unduh CSV</button><button data-add="ronda" data-r="p">+ Atur regu</button></div>
   <p class="muted">Satu regu per hari. Hari ini disorot.</p>
   <div class="peng" id="rJadwal"></div>
-  <div class="bar" style="margin-top:28px"><h2>Laporan ronda</h2><button class="pri" data-add="laporan" data-r="p">+ Laporan malam ini</button></div>
-  <div id="rLap"></div>
-</section>
 
-<section data-v="jimpitan">
-  <div class="bar"><h2>Iuran jimpitan harian</h2><select id="jY"></select><select id="jM"></select><button class="dl">Unduh CSV</button><button class="pri" data-add="jimpitan" data-r="p">+ Catat jimpitan</button></div>
+  <div class="bar" style="margin-top:28px"><h3>Jimpitan</h3><select id="jY" aria-label="Tahun"></select><select id="jM" aria-label="Bulan"></select><button class="dl" data-csv="jimpitan">Unduh CSV</button></div>
   <div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));margin:0 0 16px">
     <div class="card kpi in"><small>Terkumpul periode ini</small><b id="jTot">–</b></div>
     <div class="card kpi"><small>Malam tercatat</small><b id="jN">–</b></div>
@@ -201,6 +202,9 @@ body.ro [data-r=p],body:not(.adm) [data-r=a]{display:none!important}
   <p class="muted" id="jInfo"></p>
   <div id="jCal" style="margin-bottom:16px"></div>
   <div id="jList"></div>
+
+  <div class="bar" style="margin-top:28px"><h3>Laporan ronda</h3></div>
+  <div id="rLap"></div>
 </section>
 
 <section data-v="kegiatan">
@@ -232,8 +236,15 @@ body.ro [data-r=p],body:not(.adm) [data-r=a]{display:none!important}
     <ul class="list">
       <li><span><b>Admin</b><br><span class="muted">Masuk dengan akun admin. Semua menu, termasuk Pengaturan, daftar pengurus dan akun pengguna.</span></span></li>
       <li><span><b>Pengurus</b><br><span class="muted">Masuk dengan akun yang dibuat admin di bawah. Bisa mencatat warga, iuran, kas, jimpitan, ronda dan kegiatan.</span></span></li>
+      <li><span><b>Petugas ronda</b><br><span class="muted">Masuk dengan kode ronda bersama (diatur di bawah). Hanya bisa mengisi laporan ronda dan jimpitan, tidak bisa menghapus atau melihat data pribadi warga.</span></span></li>
       <li><span><b>Warga</b><br><span class="muted">Cukup buka link, tanpa login. Hanya melihat: saldo, arus kas, status iuran per blok, jimpitan, jadwal ronda, kegiatan dan pengurus. Data pribadi warga (HP, jiwa, catatan, foto KK dan KTP) tidak terbaca.</span></span></li>
     </ul>
+  </div>
+  <div class="card" style="margin-top:20px;max-width:720px">
+    <h2>Kode ronda</h2>
+    <p class="muted">Satu kode bersama untuk warga yang sedang ronda. Dengan kode ini mereka hanya bisa mengisi laporan ronda dan jimpitan. Mengganti kode membuat semua HP petugas ronda harus masuk lagi.</p>
+    <p id="rcStat" class="muted"></p>
+    <form id="rcF" class="set"><label>Kode ronda baru (min. 4 karakter)<input id="rcCode" required minlength="4" autocomplete="off" autocapitalize="none"></label><div><button class="pri" type="submit">Simpan kode ronda</button></div></form>
   </div>
   <div class="card" style="margin-top:20px;max-width:720px">
     <h2>Akun pengguna</h2>
@@ -290,6 +301,8 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const pad=n=>String(n).padStart(2,'0');
 const now=new Date();
 const TODAY=`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`;
+// Ronda berjalan lewat tengah malam: sebelum jam 06.00 masih dihitung malam sebelumnya.
+const MALAM=(()=>{if(now.getHours()>=6)return TODAY;const d=new Date(now);d.setDate(d.getDate()-1);return`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`})();
 const CY=now.getFullYear(),CM=now.getMonth()+1;
 const BLN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
 const BLNF=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
@@ -302,7 +315,8 @@ let cfg={...DEF};
 const data={warga:new Map,iuran:new Map,kas:new Map,kegiatan:new Map,pengurus:new Map,ronda:new Map,laporan:new Map,jimpitan:new Map};
 let assets=null,db=null,loaded=new Set,canWrite=true,ROLE='warga';
 const HARI=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'],HARI_URUT=[1,2,3,4,5,6,0];
-const isP=()=>ROLE!=='warga';
+const isP=()=>ROLE==='admin'||ROLE==='pengurus';
+const canMalam=()=>isP()||ROLE==='ronda';
 
 const katIn=()=>cfg.katIn.split(',').map(s=>s.trim()).filter(Boolean);
 const katOut=()=>cfg.katOut.split(',').map(s=>s.trim()).filter(Boolean);
@@ -353,6 +367,12 @@ const S={
   laporan:{name:'laporan ronda',fields:[
     {k:'tanggal',l:'Tanggal (malam)',t:'date',req:1,def:()=>TODAY},
     {k:'hadir',l:'Petugas yang hadir',t:'pick'},
+    {k:'kejadian',l:'Kejadian / catatan',t:'textarea',ph:'mis. Aman terkendali'}]},
+  malam:{name:'laporan & jimpitan',fields:[
+    {k:'tanggal',l:'Tanggal (malam)',t:'date',req:1,def:()=>MALAM},
+    {k:'hadir',l:'Petugas yang hadir',t:'pick'},
+    {k:'jumlah',l:'Jimpitan terkumpul (Rp)',t:'number'},
+    {k:'rumah',l:'Jumlah rumah yang menyetor',t:'number'},
     {k:'kejadian',l:'Kejadian / catatan',t:'textarea',ph:'mis. Aman terkendali'}]},
   jimpitan:{name:'jimpitan',idf:v=>v.tanggal,fields:[
     {k:'tanggal',l:'Tanggal',t:'date',req:1,def:()=>TODAY},
@@ -471,7 +491,11 @@ function renderPeng(){
 }
 const lines=t=>String(t||'').split(/\n/).map(x=>x.trim()).filter(Boolean);
 function renderRonda(){
-  const td=HARI[now.getDay()];
+  const td=HARI[new Date(MALAM+'T12:00').getDay()],rg=data.ronda.get(td.toLowerCase()),{lap,jim}=malamDocs(MALAM);
+  $('rMasuk').style.display=ROLE==='warga'?'':'none';$('rIsi').style.display=canMalam()?'':'none';
+  $('rMalam').innerHTML=`<small>Malam ini · ${esc(td)}, ${esc(fdate(MALAM))}</small><b>${rg?'Regu '+esc(td)+': '+lines(rg.anggota).map(esc).join(', '):'Regu '+esc(td)+' belum diatur'}</b>
+    <span>Laporan: ${lap?`<span class="ok">sudah diisi</span>${lines(lap.hadir).length?' · '+lines(lap.hadir).length+' petugas hadir':''}`:'<span class="no">belum diisi</span>'} · Jimpitan: ${jim?`<span class="ok">${esc(rp(jim.jumlah))}</span>`:'<span class="no">belum diisi</span>'}</span>
+    ${ROLE==='warga'?'<span class="muted">Petugas ronda: tekan “Masuk petugas ronda” dan masukkan kode ronda untuk mengisi.</span>':''}`;
   $('rJadwal').innerHTML=HARI_URUT.map(i=>{const h=HARI[i],r=data.ronda.get(h.toLowerCase());
     return`<div class="card${h===td?' now':''}"${r&&isP()?` data-edit="ronda" data-id="${h.toLowerCase()}" tabindex="0"`:''}><small>${h}${h===td?' · hari ini':''}</small>${r?`<b>${esc(r.koordinator||lines(r.anggota)[0]||'')}</b><span class="muted">${lines(r.anggota).map(esc).join(', ')}${r.jam?'<br>'+esc(r.jam):''}</span>`:'<b class="muted">Belum diatur</b>'}</div>`}).join('');
   const L=sorted('laporan',(a,b)=>(b.tanggal||'').localeCompare(a.tanggal||'')).slice(0,60);
@@ -498,7 +522,7 @@ function renderAll(){renderSet();renderDash();renderRonda();renderJim();renderWa
 /* ---------- form dialog ---------- */
 let open=null;
 function openForm(col,id,vals){
-  if(!isP()||(col==='pengurus'&&ROLE!=='admin'))return;
+  if(col==='malam'?!canMalam():!isP()||(col==='pengurus'&&ROLE!=='admin'))return;
   const spec=S[col],cur=vals||(id?{...data[col].get(id)}:{});
   if(!id&&!vals)for(const f of spec.fields)if(f.def)cur[f.k]=f.def();
   const reguOf=t=>t?'Regu '+HARI[new Date(t+'T12:00').getDay()]:'';
@@ -512,7 +536,7 @@ function openForm(col,id,vals){
     if(f.t==='lok')return`<input ${a} list="lokdl" value="${esc(v)}" autocomplete="off">${lokDL()}`;
     if(f.t==='wlist')return`<input ${a} list="wdl" value="${esc(v)}" autocomplete="off"><datalist id="wdl">${wargaList().map(w=>`<option value="${esc(wLab(w))}">`).join('')}</datalist>`;
     if(f.t==='pick'){const sel=lines(v);let labs=wargaList().map(wLab),head='';
-      if(col==='laporan'){const h=cur.tanggal?HARI[new Date(cur.tanggal+'T12:00').getDay()]:'',rg=h&&data.ronda.get(h.toLowerCase());
+      if(col==='laporan'||col==='malam'){const h=cur.tanggal?HARI[new Date(cur.tanggal+'T12:00').getDay()]:'',rg=h&&data.ronda.get(h.toLowerCase());
         if(rg&&lines(rg.anggota).length){labs=lines(rg.anggota);head=`<span class="muted">Regu ${esc(h)}. Petugas pengganti bisa ditambah lewat “Tambah lainnya”.</span>`}
         else head=`<span class="muted">${h?`Regu ${esc(h)} belum diatur di tab Ronda, jadi semua warga ditampilkan.`:'Pilih tanggal dulu.'}</span>`}
       const oth=sel.filter(x=>!labs.includes(x));
@@ -530,6 +554,7 @@ function openForm(col,id,vals){
   if(col==='jimpitan'&&!spec.lock)$('f_tanggal').onchange=()=>{const v=formVals();v.petugas=reguOf(v.tanggal)||v.petugas;openForm(col,id,v)};
   if(col==='kegiatan')$('f_lokasi').onchange=()=>openForm(col,id,formVals());
   if(col==='laporan')$('f_tanggal').onchange=()=>openForm(col,id,formVals());
+  if(col==='malam')$('f_tanggal').onchange=()=>openMalam($('f_tanggal').value||MALAM);
   if(col==='ronda'&&!spec.lock)$('f_hari').onchange=()=>openForm(col,id,formVals());
   if(col==='kas')$('f_jenis').onchange=()=>{const v=formVals();openForm(col,id,v)};
 }
@@ -541,7 +566,25 @@ const pickVal=e=>[...e.querySelectorAll('.plist input:checked')].map(i=>i.value)
 function formVals(){const o={};for(const f of S[open.col].fields){const e=$('f_'+f.k);if(e)o[f.k]=f.t==='pick'?pickVal(e):f.t==='foto'?(e.dataset.v||''):f.t==='number'?(e.value===''?'':num(e.value)):e.value.trim()}return o}
 function dropAsset(id){if(id&&assets)assets.delete(id).catch(()=>{})}
 function closeForm(saved){if(open&&!saved){const keep=new Set(Object.values(open.id?data[open.col].get(open.id)||{}:{}));for(const a of open.up||[])if(!keep.has(a))dropAsset(a)}open=null;$('ov').classList.remove('on');$('dlg').innerHTML=''}
+function malamDocs(t){const lap=[...data.laporan].find(([,l])=>l.tanggal===t);return{lapId:lap?.[0],lap:lap?.[1],jim:data.jimpitan.get(t)}}
+function openMalam(t){t=t||MALAM;const {lap,jim}=malamDocs(t);
+  openForm('malam',null,{tanggal:t,hadir:lap?.hadir||'',jumlah:jim?.jumlah??'',rumah:jim?.rumah??'',kejadian:lap?.kejadian||''})}
+async function saveMalam(v){
+  if(!v.tanggal){toast('Tanggal wajib diisi.');return}
+  if(v.jumlah===''&&!v.hadir&&!v.kejadian){toast('Isi petugas hadir, jimpitan atau kejadian dulu.');return}
+  if(!db){toast('Penyimpanan belum tersambung.');return}
+  const t=v.tanggal,{lapId,lap,jim}=malamDocs(t),ts=new Date().toISOString();
+  const by=ROLE==='ronda'?'Petugas ronda':ROLE;
+  closeForm(true);
+  try{
+    if(v.hadir||v.kejadian||lap){const ref=lapId?db.collection('laporan').doc(lapId):db.collection('laporan').doc('malam-'+t);
+      const d={...(lap||{}),tanggal:t,hadir:v.hadir,kejadian:v.kejadian,dibuat:lap?.dibuat||ts,diubah:ts,oleh:by};await write(ref.path,()=>ref.set(d))}
+    if(v.jumlah!==''||jim){const ref=db.collection('jimpitan').doc(t);
+      const d={...(jim||{}),tanggal:t,petugas:jim?.petugas||'Regu '+HARI[new Date(t+'T12:00').getDay()],jumlah:v.jumlah===''?0:v.jumlah,rumah:v.rumah,dibuat:jim?.dibuat||ts,diubah:ts,oleh:by};await write(ref.path,()=>ref.set(d))}
+    toast('Tersimpan.')}catch{}
+}
 async function saveForm(){
+  if(open.col==='malam')return saveMalam(formVals());
   const {col,id}=open,v=formVals();
   const miss=S[col].fields.find(f=>f.req&&(v[f.k]===''||v[f.k]==null));
   if(miss){toast(`${miss.l} wajib diisi.`);$('f_'+miss.k).focus();return}
@@ -602,7 +645,7 @@ async function download(v){
 
 /* ---------- routing & events ---------- */
 const VIEWS=['dashboard','warga','iuran','kas','ronda','jimpitan','kegiatan','pengurus','pengaturan'];
-function route(){let v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'dashboard';
+function route(){let v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'dashboard';if(v==='jimpitan')v='ronda';
   if((v==='warga'&&!isP())||(v==='pengaturan'&&ROLE!=='admin'))v='dashboard';
   document.querySelectorAll('section[data-v]').forEach(s=>s.classList.toggle('on',s.dataset.v===v));
   document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v))}
@@ -618,6 +661,7 @@ $('jY').onchange=renderJim;$('jM').onchange=renderJim;
 $('wQ').oninput=renderWarga;$('iY').onchange=renderIuran;$('kD').onchange=renderKas;$('kY').onchange=renderKas;$('kM').onchange=renderKas;$('gF').onchange=renderKeg;
 
 document.addEventListener('click',e=>{
+  if(e.target.closest('#rIsi')){openMalam(MALAM);return}
   const t=e.target.closest('#rutinBtn,[data-add],[data-edit],[data-iw],#fCancel,#fDel,.dl');
   if(!t)return;
   if(t.id==='rutinBtn')openRutin();
@@ -626,7 +670,7 @@ document.addEventListener('click',e=>{
   else if(t.dataset.iw)openIur(t.dataset.iw,+t.dataset.im,t.dataset.ik||'m');
   else if(t.id==='fCancel')closeForm();
   else if(t.id==='fDel')delForm(t);
-  else if(t.classList.contains('dl'))download(t.closest('section').dataset.v);
+  else if(t.classList.contains('dl'))download(t.dataset.csv||t.closest('section').dataset.v);
 });
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&open)closeForm();
@@ -694,7 +738,7 @@ const hot=window.claude?.hot;
 hot?.snapshot?.(()=>open&&open.col!=='_iur'?{f:{col:open.col,id:open.id,v:formVals()}}:{});
 function restore(d){if(d?.f&&S[d.f.col])openForm(d.f.col,d.f.id,d.f.v)}
 
-function setRole(){document.body.classList.toggle('ro',!isP());document.body.classList.toggle('adm',ROLE==='admin');const lab={admin:'Admin',pengurus:'Pengurus',warga:'Warga (lihat saja)'}[ROLE];$('role').textContent=lab;window.QG6?.meP.then(m=>{if(m.user)$('role').textContent=lab+' · '+m.user.nama});route();renderAll()}
+function setRole(){document.body.classList.toggle('ro',!isP());document.body.classList.toggle('adm',ROLE==='admin');const lab={admin:'Admin',pengurus:'Pengurus',ronda:'Petugas ronda',warga:'Warga (lihat saja)'}[ROLE];$('role').textContent=lab;window.QG6?.meP.then(m=>{if(m.user&&ROLE!=='ronda')$('role').textContent=lab+' · '+m.user.nama});route();renderAll()}
 document.body.classList.add('ro');
 route();renderAll();
 
@@ -707,7 +751,7 @@ route();renderAll();
   try{assets=await window.claude?.use?.('assets')}catch{assets=null}
   let user=null;try{user=await window.claude?.use?.('user')}catch{}
   const own=(await user?.isOwner())??false,ed=(await user?.canEdit())??false;
-  ROLE=own?'admin':ed?'pengurus':'warga';setRole();
+  const mr=(await window.QG6?.meP)?.user?.role;ROLE=mr==='ronda'?'ronda':own?'admin':ed?'pengurus':'warga';setRole();
   if(!db){clearTimeout(timer);note('Data belum bisa dimuat. Periksa koneksi lalu muat ulang halaman.');$('dSaldo').textContent=rp(0);return}
   const subs=isP()?['warga','iuran','kas','kegiatan','pengurus','ronda','laporan','jimpitan']:['iuran','kas','kegiatan','pengurus','ronda','laporan','jimpitan'];
   const done=k=>{loaded.add(k);if(loaded.size>=subs.length+1){clearTimeout(timer);note('')}};
@@ -733,9 +777,14 @@ function loginForm(){dlg(`<h2>Masuk pengurus</h2><form id="aF"><label>Nama pengg
   $('aX').onclick=shut;$('aF').onsubmit=async e=>{e.preventDefault();msg('Memeriksa…');try{await api('/login',{method:'POST',body:JSON.stringify({username:$('aU').value,password:$('aP').value})});location.reload()}catch(x){msg(x.message||'Gagal masuk.')}}}
 function setupForm(){dlg(`<h2>Siapkan akun admin</h2><p class="muted">Sekali saja, untuk akun admin pertama. Kode setup diberikan oleh pembuat aplikasi.</p><form id="sF"><label>Kode setup<input id="sC" required autocapitalize="none"></label><label>Nama<input id="sN" required></label><label>Nama pengguna<input id="sU" required pattern="[a-z0-9._-]{3,40}" autocapitalize="none" placeholder="huruf kecil, mis. widya"></label><label>Kata sandi (min. 8 karakter)<input id="sP" type="password" minlength="8" required autocomplete="new-password"></label><p class="muted" id="aMsg" role="alert"></p><div class="acts"><span class="sp"></span><button type="button" id="aX">Batal</button><button class="pri" type="submit">Buat akun admin</button></div></form>`);
   $('aX').onclick=shut;$('sF').onsubmit=async e=>{e.preventDefault();msg('Menyimpan…');try{await api('/setup',{method:'POST',body:JSON.stringify({code:$('sC').value.trim(),nama:$('sN').value.trim(),username:$('sU').value,password:$('sP').value})});location.reload()}catch(x){msg(x.message||'Gagal.')}}}
+function rondaForm(){dlg(`<h2>Masuk petugas ronda</h2><p class="muted">Masukkan kode ronda dari pengurus. Setelah masuk, kamu bisa mengisi laporan ronda dan jimpitan.</p><form id="rF"><label>Kode ronda<input id="rC" required autocomplete="off" autocapitalize="none"></label><p class="muted" id="aMsg" role="alert"></p><div class="acts"><span class="sp"></span><button type="button" id="aX">Batal</button><button class="pri" type="submit">Masuk</button></div></form>`);
+  $('aX').onclick=shut;$('rF').onsubmit=async e=>{e.preventDefault();msg('Memeriksa…');try{await api('/ronda-login',{method:'POST',body:JSON.stringify({code:$('rC').value})});location.hash='ronda';location.reload()}catch(x){msg(x.message||'Gagal masuk.')}}}
+$('rMasuk').onclick=rondaForm;
+async function loadRonda(){try{const j=await api('/ronda-code');$('rcStat').textContent=j.set?'Kode ronda sudah diatur. Isi di bawah untuk menggantinya.':'Kode ronda belum diatur, jadi petugas ronda belum bisa masuk.'}catch{}}
+$('rcF').onsubmit=async e=>{e.preventDefault();try{await api('/ronda-code',{method:'POST',body:JSON.stringify({code:$('rcCode').value})});e.target.reset();$('rcStat').textContent='Kode ronda tersimpan. Bagikan ke petugas ronda.'}catch(x){$('rcStat').textContent=x.message||'Gagal menyimpan kode.'}};
 async function loadUsers(){try{const j=await api('/users');$('uList').innerHTML=`<ul class="list">${j.users.map(u=>`<li><span><b>${esc(u.nama)}</b> <span class="muted">${esc(u.username)}</span><br><span class="tag${u.role==='admin'?' in':''}">${u.role==='admin'?'Admin':'Pengurus'}</span></span><button type="button" class="del" data-udel="${esc(u.username)}">Hapus</button></li>`).join('')}</ul>`}catch(x){$('uList').textContent=x.message||'Gagal memuat akun.'}}
 meP.then(m=>{const b=$('authBtn');
-  if(m.user){b.textContent='Keluar';b.title=m.user.nama;b.onclick=async()=>{await api('/logout',{method:'POST'}).catch(()=>{});location.reload()};if(m.user.role==='admin')loadUsers()}
+  if(m.user){b.textContent='Keluar';b.title=m.user.nama;b.onclick=async()=>{await api('/logout',{method:'POST'}).catch(()=>{});location.reload()};if(m.user.role==='admin'){loadUsers();loadRonda()}}
   else{b.textContent=m.needsSetup?'Siapkan admin':'Masuk';b.onclick=m.needsSetup?setupForm:loginForm}});
 document.addEventListener('click',async e=>{const d=e.target.closest('[data-udel]');if(!d)return;
   if(d.dataset.sure!=='1'){d.dataset.sure='1';d.textContent='Yakin hapus?';return}

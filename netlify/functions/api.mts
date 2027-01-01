@@ -60,10 +60,20 @@ function sessionCookie(value: string, maxAge: number) {
   return `${COOKIE}=${value}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=${maxAge}`;
 }
 
-type User = { username: string; nama: string; role: "admin" | "pengurus" };
+type User = { username: string; nama: string; role: "admin" | "pengurus" | "ronda" };
+// Shared ronda code: one code for all residents on night watch. Stored hashed in Blobs "settings".
+const RONDA_USER = "@ronda";
+const RONDA_COLS = new Set(["jimpitan", "laporan"]);
+const settings = () => getStore({ name: "settings", consistency: "strong" });
+const rondaHash = async (): Promise<string | null> => (await settings().get("rondaCode", { type: "text" })) ?? null;
+const rondaVer = (h: string) => createHmac("sha256", secret()).update(h).digest("base64url").slice(0, 12);
 async function currentUser(context: Context): Promise<User | null> {
-  const p = verify(context.cookies.get(COOKIE));
+  const p = verify(context.cookies.get(COOKIE)) as ({ u: string; exp: number; v?: string } | null);
   if (!p) return null;
+  if (p.u === RONDA_USER) {
+    const h = await rondaHash();
+    return h && p.v === rondaVer(h) ? { username: RONDA_USER, nama: "Petugas ronda", role: "ronda" } : null;
+  }
   const rows = await db.sql<User>`SELECT username, nama, role FROM users WHERE username = ${p.u}`;
   return rows[0] ?? null;
 }
@@ -72,7 +82,9 @@ function sameOrigin(req: Request) {
   if (!origin) return true; // same-origin fetches from some browsers omit it; cookie is SameSite=Lax
   return origin === new URL(req.url).origin;
 }
-const canWrite = (u: User | null, col: string) => !!u && (ADMIN_COLS.has(col) ? u.role === "admin" : true);
+const canWrite = (u: User | null, col: string) =>
+  !!u && (u.role === "ronda" ? RONDA_COLS.has(col) : ADMIN_COLS.has(col) ? u.role === "admin" : true);
+const isStaff = (u: User | null) => !!u && (u.role === "admin" || u.role === "pengurus");
 const fotoStore = () => getStore({ name: "foto", consistency: "strong" });
 
 // ---- Google storage (Sheet + Drive via Apps Script web app) ----
@@ -160,6 +172,16 @@ export default async (req: Request, context: Context) => {
     if (r0 === "logout" && method === "POST") {
       return json({ ok: true }, 200, { "set-cookie": sessionCookie("", 0) });
     }
+    if (r0 === "ronda-login" && method === "POST") {
+      const { code } = await req.json();
+      const h = await rondaHash();
+      if (!h || !checkPassword(String(code || "").trim(), h)) {
+        await new Promise((r) => setTimeout(r, 800));
+        return err(401, h ? "Kode ronda salah." : "Kode ronda belum diatur oleh admin.");
+      }
+      const tok = sign({ u: RONDA_USER, v: rondaVer(h), exp: Date.now() + SESSION_DAYS * 864e5 });
+      return json({ ok: true }, 200, { "set-cookie": sessionCookie(tok, SESSION_DAYS * 86400) });
+    }
     // First admin account, only while there are no users, with the setup code.
     if (r0 === "setup" && method === "POST") {
       const { code, username, nama, password } = await req.json();
@@ -178,7 +200,7 @@ export default async (req: Request, context: Context) => {
 
     // ---- data ----
     if (r0 === "data" && method === "GET") {
-      return json({ docs: await store.list(!!user) });
+      return json({ docs: await store.list(isStaff(user)) });
     }
     if (r0 === "doc" && r1 && r2) {
       if (!COLS.has(r1) || !ID_RE.test(r2)) return err(400, "path");
@@ -192,6 +214,7 @@ export default async (req: Request, context: Context) => {
         return json({ ok: true });
       }
       if (method === "DELETE") {
+        if (!isStaff(user)) return err(403, "Tidak punya akses untuk menghapus.");
         await store.del(r1, r2);
         return json({ ok: true });
       }
@@ -199,7 +222,7 @@ export default async (req: Request, context: Context) => {
 
     // ---- photos ----
     if (r0 === "foto") {
-      if (!user) return err(401, "Masuk dulu sebagai pengurus.");
+      if (!user || !isStaff(user)) return err(401, "Masuk dulu sebagai pengurus.");
       if (method === "POST" && !r1) {
         const type = req.headers.get("content-type") || "";
         if (!/^image\/(jpeg|png|webp|gif)$/.test(type)) return err(415, "Gunakan foto JPG, PNG atau WebP.");
@@ -220,6 +243,20 @@ export default async (req: Request, context: Context) => {
           return json({ deleted: true });
         }
       }
+    }
+
+    // ---- shared ronda code (admin sets it; changing it logs out every ronda device) ----
+    if (r0 === "ronda-code" && method === "POST") {
+      if (!user || user.role !== "admin") return err(403, "Hanya admin.");
+      const { code } = await req.json();
+      const c = String(code || "").trim();
+      if (c.length < 4) return err(400, "Kode ronda minimal 4 karakter.");
+      await settings().set("rondaCode", hashPassword(c));
+      return json({ ok: true });
+    }
+    if (r0 === "ronda-code" && method === "GET") {
+      if (!user || user.role !== "admin") return err(403, "Hanya admin.");
+      return json({ set: !!(await rondaHash()) });
     }
 
     // ---- accounts (admin only) ----
