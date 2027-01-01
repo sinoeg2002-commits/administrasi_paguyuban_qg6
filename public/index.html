@@ -432,7 +432,9 @@ const IJ={m:{nama:'Iuran kas',dana:'Kas umum',nom:()=>cfg.iuran,h:'K'},k:{nama:'
 // Iuran konsumsi wajib mulai Januari 2027 (keputusan widya); sebelumnya hanya kas + sosial
 const KONS_MULAI='2027-01',IK=['m','k','s'];
 const iurNeed=(y,m)=>`${y}-${pad(m)}`>=KONS_MULAI?IK:['m','s'];
-function iurPay(wid,y,m,k='m'){return (iurDoc(wid,y)[k]||{})[pad(m)]}
+function iurPay(wid,y,m,k='m'){const d=iurDoc(wid,y),p=(d[k]||{})[pad(m)];if(p||k!=='k')return p;
+  // Januari 2027: rumah yang sudah bayar tarif lama (kas 20rb + sosial 10rb) dianggap lunas konsumsi (keputusan widya). Nominal 0 supaya tidak menambah pemasukan.
+  const km=(d.m||{})[pad(m)],ks=(d.s||{})[pad(m)];if(y===2027&&m===1&&km&&ks&&num(km.n)>=20000)return{n:0,tgl:km.tgl,lama:1}}
 const iurBoth=(wid,y,m)=>iurNeed(y,m).every(k=>iurPay(wid,y,m,k));
 
 /* ledger: kas + iuran grouped by payment month */
@@ -692,6 +694,7 @@ async function delForm(btn){
 function openIur(wid,m,K='m'){
   if(!isP())return;
   const y=+$('iY').value||CY,w=data.warga.get(wid)||{},p=iurPay(wid,y,m,K);
+  if(p?.lama){toast('Konsumsi Januari sudah termasuk pembayaran tarif lama (Rp 30.000).');return}
   if(!p){payIur(wid,y,m,{n:num(IJ[K].nom()),tgl:TODAY},K);return}
   open={col:'_iur'};
   $('dlg').innerHTML=`<h2>${IJ[K].nama} ${esc(w.blok)} · ${BLNF[m-1]} ${y}</h2><form id="iF"><label>Tanggal bayar<input type="date" id="iT" value="${esc(p.tgl)}"></label><label>Nominal (Rp)<input type="number" id="iN" min="0" inputmode="numeric" value="${esc(p.n)}"></label><div class="acts"><button type="button" class="del" id="iDel">Batalkan pembayaran</button><span class="sp"></span><button type="button" id="fCancel">Tutup</button><button class="pri" type="submit">Simpan</button></div></form>`;
