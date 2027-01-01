@@ -136,7 +136,7 @@ section[data-v=dashboard] .grid2{margin-top:16px}
 .set label{display:grid;gap:4px;font-size:14px;font-weight:600}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-7.8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.stack tr{border-bottom:1px solid var(--line)}}
 @media(prefers-reduced-motion:no-preference){button{transition:background .15s}}
-@media(max-width:640px){section .bar h2,section .bar h3{flex:1 1 100%}section .bar select{flex:1 1 110px;max-width:none}section .bar input{flex:1 1 100%}section .bar button{flex:1 1 auto}}
+@media(max-width:640px){section .bar h2,section .bar h3{flex:1 1 100%}section .bar select{flex:1 1 110px;max-width:none}section .bar input{flex:1 1 100%}section .bar button{flex:1 1 auto}section .bar #kD{flex:1 1 100%}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
