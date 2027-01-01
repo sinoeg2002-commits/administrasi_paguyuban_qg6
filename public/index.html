@@ -94,7 +94,11 @@ body.ro [data-r=p],body:not(.adm) [data-r=a]{display:none!important}
 section[data-v=dashboard] .grid2{margin-top:16px}
 .rinci{margin-top:16px}.rinci>summary{list-style:none;cursor:pointer;min-height:52px;display:flex;align-items:center;justify-content:center;gap:8px;border:2px solid var(--ink);border-radius:12px;font-weight:700;font-size:17px}
 .rinci>summary::-webkit-details-marker{display:none}.rinci>summary::after{content:"▾"}.rinci[open]>summary::after{content:"▴"}.rinci[open]>summary{margin-bottom:16px}
-.lunas{color:var(--teal);font-weight:700}.belum{color:var(--claret);font-weight:700}
+.lunas{color:var(--teal);font-weight:700}
+.seg{display:flex;gap:0;margin:0 0 12px;border:2px solid var(--teal);border-radius:12px;overflow:hidden}.seg button{flex:1;padding:12px;border:0;background:var(--card);color:var(--teal);font-size:17px;font-weight:700;cursor:pointer}.seg button.on{background:var(--teal);color:#fff}
+table.thn{width:100%;border-collapse:collapse;table-layout:fixed;background:var(--card);border-radius:12px;overflow:hidden}.thn th,.thn td{padding:8px 0;text-align:center;border-bottom:1px solid var(--line);font-size:12px}.thn th:first-child,.thn td:first-child{width:50px;text-align:left;padding-left:8px;font-size:14px}.thn th{background:var(--soft);color:var(--mute);font-weight:600;font-size:11px}
+.c{font-weight:800;font-size:15px;font-style:normal}.c.ok{color:var(--teal)}.c.half{color:#c07a00}.c.no{color:var(--claret)}.c.nanti{color:var(--mute)}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:8px;font-size:15px}.leg i{display:inline-block;width:22px;height:22px;line-height:22px;text-align:center;border:1px solid var(--line);border-radius:6px;background:var(--card);margin-right:4px}.belum{color:var(--claret);font-weight:700}
 .lapkas{margin:0 0 16px}
 .kpi3{grid-template-columns:repeat(3,minmax(0,1fr))}.kpi3 .kpi{padding:12px}.kpi3 .kpi b{font-size:clamp(16px,4.6vw,26px);white-space:nowrap}.kpi3 .kpi small{font-size:13px}.lkgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
 .lkt{width:100%;border-collapse:collapse;background:transparent}.lkt td{padding:6px 0;border-bottom:1px solid var(--line)}.lkt td.n{text-align:right;white-space:nowrap}.lkt tr.tot td{font-weight:800;border-bottom:0}.lkt caption{text-align:left;font-weight:700;padding-bottom:4px}
@@ -192,7 +196,9 @@ section[data-v=dashboard] .grid2{margin-top:16px}
 </section>
 
 <section data-v="iuran">
-  <div class="bar"><h2>Iuran bulanan</h2><select id="iM" aria-label="Bulan"></select><select id="iY" aria-label="Tahun"></select></div>
+  <div class="bar"><h2>Iuran</h2></div>
+  <div class="seg" id="iMode" role="tablist"><button type="button" data-imode="bulan" class="on">Bulanan</button><button type="button" data-imode="tahun">Setahun</button></div>
+  <div class="bar"><select id="iM" aria-label="Bulan"></select><select id="iY" aria-label="Tahun"></select></div>
   <p class="muted" id="iInfo"></p>
   <div class="scroll"><div id="iGrid"></div></div>
 </section>
@@ -474,7 +480,17 @@ function renderWarga(){
   $('wList').innerHTML=W.length?`<table class="stack"><thead><tr><th>Blok</th><th>Kepala keluarga</th><th>No. HP</th><th class="n">Jiwa</th><th>Status</th><th>Dokumen</th><th>Iuran ${BLN[CM-1]}</th></tr></thead><tbody>${W.map(w=>`<tr class="click" data-edit="warga" data-id="${esc(w.id)}" tabindex="0"><td><b>${esc(w.blok)}</b></td><td>${esc(w.nama)}</td><td>${esc(w.telp)}</td><td class="n">${esc(w.jiwa||'')}</td><td>${esc(w.status||'')}${w.huni==='Kosong'?' <span class="tag">Kosong</span>':''}</td><td>${[w.fotoKK&&'KK',w.fotoKTP&&'KTP'].filter(Boolean).map(x=>`<span class="tag in">${x}</span>`).join(' ')||'<span class="muted">–</span>'}</td><td>${w.huni==='Kosong'?'':iurPay(w.id,CY,CM)?'':''}${w.huni==='Kosong'?'':['m','s'].map(k=>`<span class="tag ${iurPay(w.id,CY,CM,k)?'in':'out'}">${k==='m'?'Kas':'Sosial'}</span>`).join(' ')}</td></tr>`).join('')}</tbody></table>`:`<div class="card empty">${q?'Tidak ada yang cocok.':'Belum ada warga. Tekan “Tambah warga” untuk mulai.'}</div>`;
 }
 
+let iMode='bulan';
+document.addEventListener('click',e=>{const t=e.target.closest('[data-imode]');if(!t)return;iMode=t.dataset.imode;document.querySelectorAll('[data-imode]').forEach(b=>b.classList.toggle('on',b===t));renderIuran()});
+function renderIuranTahun(){
+  const y=+$('iY').value||CY,H=rumahList(),now=y<CY?12:y>CY?0:CM;
+  const cell=(id,m)=>{const a=iurPay(id,y,m,'m'),b=iurPay(id,y,m,'s');if(a&&b)return'<td class="c ok">✓</td>';if(a||b)return'<td class="c half">½</td>';return m<=now?'<td class="c no">✗</td>':'<td class="c nanti"></td>'};
+  const lun=H.filter(w=>{for(let m=1;m<=now;m++)if(!iurBoth(w.id,y,m))return false;return true}).length;
+  $('iInfo').innerHTML=H.length?(now?`<b style="font-size:18px">${lun} dari ${H.length} rumah</b> sudah lunas semua sampai ${BLNF[now-1]} ${y}.`:`Tahun ${y} belum dimulai.`)+`<span class="leg"><span><i class="c ok">✓</i> Lunas</span><span><i class="c half">½</i> Baru sebagian</span><span><i class="c no">✗</i> Belum bayar</span><span><i class="c nanti"></i> Belum waktunya</span></span>`:'';
+  $('iGrid').innerHTML=H.length?`<table class="thn"><thead><tr><th>Blok</th>${BLN.map(b=>`<th>${esc(b.slice(0,3))}</th>`).join('')}</tr></thead><tbody>${H.map(w=>`<tr><td><b>${esc(w.blok)}</b></td>${[1,2,3,4,5,6,7,8,9,10,11,12].map(m=>cell(w.id,m)).join('')}</tr>`).join('')}</tbody></table><p class="muted" style="font-size:14px">½ artinya baru satu yang dibayar: iuran kas atau iuran sosial. Pilih "Bulanan" untuk melihat rinciannya.</p>`:'<div class="card empty">Belum ada data rumah.</div>';
+}
 function renderIuranWarga(){
+  if(iMode==='tahun')return renderIuranTahun();
   const y=+$('iY').value||CY,m=+$('iM').value||CM,H=rumahList();
   const ok=(id,k)=>iurPay(id,y,m,k)?'<span class="lunas">✓ Lunas</span>':'<span class="belum">Belum</span>';
   const lun=H.filter(w=>iurBoth(w.id,y,m)).length;
@@ -482,7 +498,7 @@ function renderIuranWarga(){
   $('iGrid').innerHTML=H.length?`<table class="stack0"><thead><tr><th>Rumah</th><th>Iuran kas</th><th>Iuran sosial</th></tr></thead><tbody>${H.map(w=>`<tr><td><b>${esc(w.blok)}</b></td><td>${ok(w.id,'m')}</td><td>${ok(w.id,'s')}</td></tr>`).join('')}</tbody></table>`:'<div class="card empty">Belum ada data rumah.</div>';
 }
 function renderIuran(){
-  $('iM').style.display=isP()?'none':'';
+  $('iM').style.display=isP()||iMode==='tahun'?'none':'';$('iMode').style.display=isP()?'none':'';
   if(!isP())return renderIuranWarga();
   const y=+$('iY').value||CY;
   const W=isP()?wargaList():[...data.iuran.values()].filter(d=>d.tahun===y).map(d=>({id:d.warga,blok:d.blok||'?',nama:''})).sort(byBlok);
